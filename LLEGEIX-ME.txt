@@ -1,0 +1,11 @@
+CIRCULACIONS FGC — prototip independent, no oficial
+
+1. Obre index.html en un navegador (preferentment Safari o Chrome). El mode Demo utilitza dades fictícies. El visor d'arxius de l'iPhone pot no executar JavaScript; en aquest cas prova-ho en un ordinador o publica-ho en un servidor HTTPS.
+2. Per a dades reals, selecciona el grup d'itineraris correcte. L'aplicació consulta els JSON públics originals i el servei Geotren. La connexió efectiva no s'ha verificat en aquest entorn. Si el servidor bloqueja peticions entre dominis (CORS), caldrà una solució autoritzada o allotjar els JSON al mateix origen. També pots importar un JSON d'itineraris prement Horaris si encara no n'hi ha cap carregat.
+3. El mapa detallat és el predeterminat: els topònims d’OpenStreetMap es mantenen. Prem Mapa suau per reduir la saturació sense treure noms, i Vies per activar/desactivar la capa ferroviària semitransparent. Els noms visibles depenen del zoom i les dades del mapa.
+
+4. Cerca codis, estacions o línies. Prem Horaris per consultar els itineraris programats, i Mapa/Trens per alternar vistes al mòbil. Les coincidències són estimacions i no identificacions oficials.
+5. Publicació: crea un repositori GitHub nou; puja els fitxers d'aquesta carpeta a l'arrel; activa Settings > Pages > Deploy from a branch > main / (root). A Safari, obre l'URL HTTPS que GitHub assigni i utilitza Compartir > Afegir a la pantalla d'inici > Obrir com a app web.
+6. Cal connexió per al mapa, les dades reals i la càrrega inicial dels horaris. La memòria cau només cobreix la interfície bàsica un cop publicada en HTTPS.
+
+Referències: https://github.com/fgcagents/geomatching (MIT, llicència original adjunta), https://geotren.fgc.cat/tracker/trens.geojson. Mapa: OpenStreetMap i OpenRailwayMap; Leaflet 1.9.4. No incorpora analítica de tercers, però el navegador consulta aquests serveis externs. La icona és pròpia, no és el logotip oficial d'FGC. No s'ha modificat l'original.
