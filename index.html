@@ -28,7 +28,14 @@
 .train-pin:focus-visible{outline:none}.train-pin:focus-visible .marker{outline:2px solid var(--pin);outline-offset:3px}.pin-content .marker:active{background:#f5f7f5}
 .mapwrap .leaflet-control-zoom a{width:35px;height:35px;line-height:35px;font-size:21px;font-weight:500}.leaflet-bar{border:1px solid #dfe5e1!important;box-shadow:0 3px 12px #25372a16!important;border-radius:12px!important}
 @media(max-width:760px){.top{padding:9px 12px 8px}.bottom{padding-top:7px}.bottom .btn{min-height:42px}.header{padding-bottom:9px}.maptools{right:10px;top:10px}}
-</style></head><body><div class="shell" data-view="map" id="shell"><header class="header"><div class="brand"><div class="logo" aria-hidden="true"><img src="icon.png" alt=""></div><div><div class="eyebrow">XARXA · LLOBREGAT–ANOIA</div><h1>Circulacions FGC</h1></div></div><a href="https://fgcagents.github.io/itinerari-LA/" target="_blank" rel="noopener">Itineraris ↗</a></header><section class="top"><div class="label">GRUP D’ITINERARIS</div><div class="group" id="groups"><button class="chip" data-group="000_100">000/100</button><button class="chip" data-group="200_300">200/300</button><button class="chip" data-group="400_500">400/500</button><span class="spacer"></span><button class="btn primary" id="refresh" aria-label="Actualitzar circulacions" title="Actualitzar circulacions">↻</button><button class="btn" id="demo">Demo</button></div><div class="search"><input id="search" type="search" placeholder="Cerca tren o estació…" aria-label="Cerca tren o estació"><button class="btn" id="sched">Horaris</button></div><div class="status" role="status"><span class="dot" id="dot"></span><span id="status">Selecciona un grup d’itineraris per començar.</span><button id="compare" class="compare-btn" aria-pressed="false" title="Comparar amb l’algoritme original">Comparar</button></div></section><div class="banner hide" id="banner">MODE DEMOSTRACIÓ · Dades fictícies, no operatives.</div><main class="main"><section class="mapwrap"><div id="map" class="map map-minimal"><div class="fallback">Carregant el mapa…</div></div><div class="maptools"><button class="btn" id="fit" title="Centrar les circulacions o la xarxa"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg> Centrar</button><label class="railToggle"><input id="rail" type="checkbox" checked> Vies</label></div><div class="maplegend" aria-label="Llegenda de les circulacions"><span><i class="legend-green"></i>Identificat</span><span><i class="legend-orange"></i>Retard</span><span><i class="legend-gray"></i>Dubtes</span></div><div class="maphint" id="maphint" role="status">Apropa per veure més poblacions</div></section><section class="list" aria-label="Trens"><div class="stats"><div class="stat"><b id="count">0</b><span>Visibles</span></div><div class="stat"><b id="matched">0</b><span>Coincidències</span></div><div class="stat"><b id="uncertain">0</b><span>Per revisar</span></div></div><div class="label" id="listTitle">CIRCULACIONS DETECTADES</div><div id="diagnostics" class="note hide"></div><div id="trains"></div></section></main><nav class="bottom"><button class="btn active" data-view="map">⌖ Mapa</button><button class="btn" data-view="list">☰ Trens</button></nav><footer class="foot">Versió 5.6 · Prova independent · Geotren + itineraris públics de fgcagents · Identificacions estimades, no utilitzar com a única font operativa.</footer></div><dialog class="dialog" id="dialog"><div class="dialoghead"><div><div class="eyebrow" id="detailType">ITINERARI</div><h1 id="detailTitle"></h1></div><button class="btn" id="close">Tancar</button></div><div class="dialogbody" id="detail"></div></dialog><input type="file" accept=".json,application/json" id="file" hidden><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
+
+/* 5.8 — geographic labels and very subtle main roads only. */
+.mapwrap,.map.leaflet-container{background:#f5f6f3!important}.map-minimal{background:#f5f6f3!important}
+.place-label-icon{background:transparent!important;border:0!important;pointer-events:none!important;overflow:visible!important}
+.place-name{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;line-height:1.15;font-size:12px;font-weight:550;letter-spacing:-.12px;color:#737b75;text-align:center;pointer-events:none;text-shadow:0 1px 2px #f5f6f3,0 -1px 2px #f5f6f3}
+.place-name.major{font-size:15px;font-weight:750;color:#414c45;letter-spacing:-.3px}.place-name.local{font-size:11px;font-weight:500;color:#858d86}
+.maptools{display:block}.maplegend{box-shadow:0 1px 6px #17231e0b}.pin-stem{background:transparent!important;height:3px}.mapwrap .leaflet-control-attribution{background:transparent!important;color:#767e77;font-size:9px!important;box-shadow:none!important}
+</style></head><body><div class="shell" data-view="map" id="shell"><header class="header"><div class="brand"><div class="logo" aria-hidden="true"><img src="icon.png" alt=""></div><div><div class="eyebrow">XARXA · LLOBREGAT–ANOIA</div><h1>Circulacions FGC</h1></div></div><a href="https://fgcagents.github.io/itinerari-LA/" target="_blank" rel="noopener">Itineraris ↗</a></header><section class="top"><div class="label">GRUP D’ITINERARIS</div><div class="group" id="groups"><button class="chip" data-group="000_100">000/100</button><button class="chip" data-group="200_300">200/300</button><button class="chip" data-group="400_500">400/500</button><span class="spacer"></span><button class="btn primary" id="refresh" aria-label="Actualitzar circulacions" title="Actualitzar circulacions">↻</button><button class="btn" id="demo">Demo</button></div><div class="search"><input id="search" type="search" placeholder="Cerca tren o estació…" aria-label="Cerca tren o estació"><button class="btn" id="sched">Horaris</button></div><div class="status" role="status"><span class="dot" id="dot"></span><span id="status">Selecciona un grup d’itineraris per començar.</span><button id="compare" class="compare-btn" aria-pressed="false" title="Comparar amb l’algoritme original">Comparar</button></div></section><div class="banner hide" id="banner">MODE DEMOSTRACIÓ · Dades fictícies, no operatives.</div><main class="main"><section class="mapwrap"><div id="map" class="map map-minimal"><div class="fallback">Carregant el mapa…</div></div><div class="maptools"><button class="btn" id="fit" title="Centrar les circulacions o la xarxa"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg> Centrar</button></div><div class="maplegend" aria-label="Llegenda de les circulacions"><span><i class="legend-green"></i>Identificat</span><span><i class="legend-orange"></i>Retard</span><span><i class="legend-gray"></i>Dubtes</span></div><div class="maphint" id="maphint" role="status">Apropa per veure més poblacions</div></section><section class="list" aria-label="Trens"><div class="stats"><div class="stat"><b id="count">0</b><span>Visibles</span></div><div class="stat"><b id="matched">0</b><span>Coincidències</span></div><div class="stat"><b id="uncertain">0</b><span>Per revisar</span></div></div><div class="label" id="listTitle">CIRCULACIONS DETECTADES</div><div id="diagnostics" class="note hide"></div><div id="trains"></div></section></main><nav class="bottom"><button class="btn active" data-view="map">⌖ Mapa</button><button class="btn" data-view="list">☰ Trens</button></nav><footer class="foot">Versió 5.8 · Prova independent · Geotren + itineraris públics de fgcagents · Identificacions estimades, no utilitzar com a única font operativa.</footer></div><dialog class="dialog" id="dialog"><div class="dialoghead"><div><div class="eyebrow" id="detailType">ITINERARI</div><h1 id="detailTitle"></h1></div><button class="btn" id="close">Tancar</button></div><div class="dialogbody" id="detail"></div></dialog><input type="file" accept=".json,application/json" id="file" hidden><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
 'use strict';
 // Circulacions FGC v5.6: softer map, anchored markers and compact controls.
 const $=id=>document.getElementById(id), lines=['R5','R6','S3','S4','S8','S9','L8'];
@@ -207,33 +214,67 @@ function state(text,kind=''){ $('status').textContent=text;$('dot').className='d
 function setGroupUI(){$('refresh').disabled=false;$('sched').classList.toggle('active',showSchedules);document.querySelectorAll('[data-group]').forEach(b=>b.classList.toggle('active',b.dataset.group===group));$('banner').classList.toggle('hide',!demo);$('demo').textContent=demo?'Sortir demo':'Demo'}
 async function selectGroup(g){const token=++generation;group=g;demo=false;busy=false;stale=false;schedule=[];rows=[];last=null;showSchedules=false;setGroupUI();render();state('Carregant els itineraris…');try{const data=await getJSON(base+g+'.json');if(token!==generation)return;schedule=prepare(data);state(schedule.length+' itineraris carregats. Consultant Geotren…');await refresh()}catch(e){if(token!==generation)return;state('No s’han pogut carregar els itineraris. Torna-ho a provar o importa el JSON.','error')}}
 async function refresh(){if(demo||busy)return;if(!group){state('Selecciona un grup d’itineraris.');return}if(!schedule.length){if(group!=='local')await selectGroup(group);return}const token=generation;busy=true;$('refresh').disabled=true;try{const d=await getJSON(endpoint);if(token!==generation)return;if(!Array.isArray(d.features))throw Error('Format inesperat');rows=match(d.features,currentMinute());last=new Date();stale=false;state('Geotren consultat · '+last.toLocaleTimeString('ca-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · '+schedule.length+' itineraris','ok');render();refreshOccupancyPanel()}catch(e){if(token!==generation)return;stale=true;state(last?'Connexió perduda · última consulta '+last.toLocaleTimeString('ca-ES',{timeZone:'Europe/Madrid'})+' · dades antigues':'No s’ha pogut connectar a Geotren. Consulta horaris o prova la demo.','error');render();refreshOccupancyPanel()}finally{if(token===generation){busy=false;$('refresh').disabled=false}}}
-function initMap(){
- if(!window.L){$('map').innerHTML='<div class="fallback">Mapa no disponible. Pots consultar la llista i els horaris.</div>';$('fit').disabled=true;$('rail').disabled=true;$('maphint').textContent='El mapa necessita connexió.';return}
- $('map').replaceChildren();
- map=L.map('map',{zoomControl:false}).setView([41.45,1.9],10);
- L.control.zoom({position:'bottomright'}).addTo(map);
- const basePane=map.createPane('baseMap');basePane.style.zIndex=200;basePane.classList.add('base-map-visual');
- const railPane=map.createPane('railMap');railPane.style.zIndex=250;railPane.style.pointerEvents='none';railPane.classList.add('rail-map-visual');
- const modern=L.tileLayer('https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/estandard/MON3857NW/{z}/{x}/{y}.png',{pane:'baseMap',maxZoom:19,attribution:'© <a href="https://www.icgc.cat/ca/Geoinformacio-i-mapes/Servei-de-Mapa-Base">ICGC</a> · © OpenMapTiles · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'});
- const fallback=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{pane:'baseMap',maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
- let selected=modern,errors=0,loaded=0;
- function use(layer,backup=false){
-  if(map.hasLayer(modern))map.removeLayer(modern);
-  if(map.hasLayer(fallback))map.removeLayer(fallback);
-  selected=layer;errors=0;loaded=0;
-  $('map').classList.add('map-minimal');
-  $('maphint').textContent=backup?'Mapa alternatiu actiu':'Apropa per veure més poblacions';$('maphint').classList.toggle('mapnotice',backup);
-  if(rail)rail.setOpacity(.30);
-  selected.addTo(map);
+// Municipal centres: official ICGC open-data source, with an approximate local fallback.
+const placePriority=['Barcelona','Manresa','Igualada','Martorell','Sant Boi de Llobregat',"l’Hospitalet de Llobregat",'Cornellà de Llobregat','Sant Andreu de la Barca','Olesa de Montserrat','Piera','Sant Vicenç de Castellet','Monistrol de Montserrat','Masquefa','Capellades','Sant Esteve Sesrovires','Abrera','Pallejà','Sant Vicenç dels Horts','Santa Coloma de Cervelló',"Vallbona d’Anoia",'la Pobla de Claramunt','Vilanova del Camí','Castellbell i el Vilar','Castellgalí'];
+const placeFallback=[['Barcelona',41.387,2.170],['Manresa',41.728,1.826],['Igualada',41.578,1.617],['Martorell',41.474,1.931],['Sant Boi de Llobregat',41.344,2.041],["l’Hospitalet de Llobregat",41.360,2.100],['Cornellà de Llobregat',41.355,2.070],['Sant Andreu de la Barca',41.447,1.976],['Olesa de Montserrat',41.543,1.894],['Piera',41.522,1.750],['Sant Vicenç de Castellet',41.667,1.864],['Monistrol de Montserrat',41.610,1.845],['Masquefa',41.503,1.811],['Capellades',41.530,1.685],['Sant Esteve Sesrovires',41.494,1.872],['Abrera',41.517,1.901],['Pallejà',41.423,1.997],['Sant Vicenç dels Horts',41.393,2.006],['Santa Coloma de Cervelló',41.367,2.014],["Vallbona d’Anoia",41.519,1.706],['la Pobla de Claramunt',41.554,1.677],['Vilanova del Camí',41.573,1.638],['Castellbell i el Vilar',41.629,1.861],['Castellgalí',41.675,1.838],['Terrassa',41.563,2.008],['Rubí',41.493,2.031],['Sant Cugat del Vallès',41.473,2.086],['Molins de Rei',41.414,2.018],['Sant Feliu de Llobregat',41.381,2.046],['Castellbisbal',41.475,1.981],['el Papiol',41.438,2.010],['Gelida',41.440,1.864],['Esparreguera',41.538,1.870],['Collbató',41.568,1.828],['el Bruc',41.580,1.780],['Cervelló',41.396,1.960],['la Palma de Cervelló',41.413,1.968],['Corbera de Llobregat',41.417,1.924],['Sant Joan Despí',41.368,2.057],['Esplugues de Llobregat',41.377,2.088],['el Prat de Llobregat',41.326,2.094],['Viladecans',41.315,2.015],['Gavà',41.307,2.006],['Sant Sadurní d’Anoia',41.426,1.786],['Òdena',41.606,1.643],['Santa Margarida de Montbui',41.557,1.603]];
+const placeKey=s=>norm(s).replace(/[’‘']/g,"'");
+const majorPlaces=new Set(placePriority.slice(0,4).map(placeKey));
+const corridorPlaces=new Map(placePriority.map((n,i)=>[placeKey(n),i]));
+function placeRank(n){const k=placeKey(n);return majorPlaces.has(k)?0:corridorPlaces.has(k)?1:2}
+function parsePlaces(data){if(!Array.isArray(data))return [];return data.map(p=>{const name=String(p.municipi??'').trim(),lat=Number(p.latitud),lng=Number(p.longitud);return {name,lat,lng,rank:placeRank(name)}}).filter(p=>p.name&&p.lat>=40.5&&p.lat<=43&&p.lng>=0&&p.lng<=3.5)}
+function chooseLabels(places,zoom,bounds,project,size){
+ const rects=[],picked=[];
+ const list=places.filter(p=>bounds.contains([p.lat,p.lng])&&(zoom>=12||p.rank<=1)&&(zoom>=10||p.rank===0));
+ list.sort((a,b)=>a.rank-b.rank||(corridorPlaces.get(placeKey(a.name))??1000)-(corridorPlaces.get(placeKey(b.name))??1000)||a.name.localeCompare(b.name,'ca'));
+ for(const p of list){const pt=project([p.lat,p.lng]),font=p.rank===0?15:p.rank===1?12:11;const w=Math.min(270,p.name.length*font*.57+12),h=font+9;const r={l:pt.x-w/2,r:pt.x+w/2,t:pt.y-h/2,b:pt.y+h/2};if(r.l<3||r.t<3||r.r>size.x-3||r.b>size.y-3)continue;if(rects.some(o=>r.l<o.r&&r.r>o.l&&r.t<o.b&&r.b>o.t))continue;rects.push(r);picked.push(p)}return picked;
+}
+// Road-only overlay. No raster basemap, terrain, railways or minor streets.
+const roadCacheKey='circulacions-fgc:main-roads:v1';
+const roadBounds='41.24,1.48,41.82,2.24';
+const roadQuery='[out:json][timeout:25];way[highway~"^(motorway|trunk|primary)$"]('+roadBounds+');out geom('+roadBounds+');';
+function parseMainRoads(data){
+ if(!Array.isArray(data?.elements)||data.remark)throw Error('Resposta de carreteres incompleta');
+ const result=[];
+ for(const w of data.elements){
+  const kind=w.tags?.highway;if(!['motorway','trunk','primary'].includes(kind)||!Array.isArray(w.geometry))continue;
+  let segment=[];const flush=()=>{if(segment.length>1)result.push({kind,points:segment});segment=[]};
+  for(const p of w.geometry){if(p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&p.lat>=40&&p.lat<=44&&p.lon>=0&&p.lon<=4)segment.push([p.lat,p.lon]);else flush()}flush();
  }
- modern.on('loading',()=>{errors=0;loaded=0});
- modern.on('tileload',()=>{loaded++});
- modern.on('tileerror',()=>{if(selected!==modern)return;errors++;if(errors>=3&&loaded===0){setTimeout(()=>{if(selected===modern&&errors>=3&&loaded===0)use(fallback,true)},0)}else {$('maphint').textContent='Algunes parts del mapa no s’han pogut carregar.';$('maphint').classList.add('mapnotice')}});
- fallback.on('tileerror',()=>{$('maphint').textContent='Algunes parts del mapa no s’han pogut carregar.';$('maphint').classList.add('mapnotice')});
- rail=L.tileLayer('https://tiles.openrailwaymap.org/standard/{z}/{x}/{y}.png',{pane:'railMap',maxZoom:19,opacity:.30,attribution:'© <a href="https://www.openrailwaymap.org/">OpenRailwayMap</a>'}).addTo(map);
- markers=L.layerGroup().addTo(map);
- $('rail').onchange=()=>{$('rail').checked?rail.addTo(map):map.removeLayer(rail)};
- use(modern);
+ if(!result.length)throw Error('Cap carretera disponible');return result;
+}
+function roadStyle(kind,zoom){
+ const major=kind==='motorway'||kind==='trunk';
+ return {color:major?'#c3c9c4':'#d5dad5',weight:major?(zoom>=13?1.65:1.2):(zoom>=14?1.1:.8),opacity:major?.72:.68,interactive:false,lineCap:'round',lineJoin:'round',smoothFactor:1.8};
+}
+function roadVisible(kind,zoom){return kind==='primary'?zoom>=11:zoom>=8}
+async function loadRoadData(){
+ let cached=null;
+ try{cached=JSON.parse(localStorage.getItem(roadCacheKey)||'null');if(cached&&Array.isArray(cached.roads)&&cached.roads.length&&Date.now()-cached.at<7*86400000)return cached.roads}catch{}
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),35000);
+ try{const response=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(roadQuery),{signal:ctrl.signal});if(!response.ok)throw Error('HTTP '+response.status);const roads=parseMainRoads(await response.json());try{localStorage.setItem(roadCacheKey,JSON.stringify({at:Date.now(),roads}))}catch{}return roads}
+ catch(e){if(cached&&Array.isArray(cached.roads)&&cached.roads.length)return cached.roads;throw e}finally{clearTimeout(timer)}
+}
+function initRoadOverlay(map,attr){
+ const pane=map.createPane('mainRoads');pane.style.zIndex=250;pane.style.pointerEvents='none';
+ const renderer=L.canvas({pane:'mainRoads',padding:.3});const layers=L.layerGroup().addTo(map);let roads=[],lastZoom=null;
+ function redrawRoads(){const zoom=map.getZoom();if(zoom===lastZoom)return;lastZoom=zoom;layers.clearLayers();for(const r of roads){if(roadVisible(r.kind,zoom))L.polyline(r.points,{...roadStyle(r.kind,zoom),pane:'mainRoads',renderer}).addTo(layers)}}
+ map.on('zoomend',redrawRoads);
+ loadRoadData().then(data=>{roads=data;lastZoom=null;attr.addAttribution('Carreteres © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>');redrawRoads()}).catch(()=>{attr.addAttribution('Carreteres no disponibles')});
+}
+function initMap(){
+ if(!window.L){$('map').innerHTML='<div class="fallback">Mapa no disponible. Pots consultar la llista i els horaris.</div>';$('fit').disabled=true;return}
+ $('map').replaceChildren();
+ map=L.map('map',{zoomControl:false,minZoom:7,maxZoom:18}).setView([41.45,1.9],10);
+ L.control.zoom({position:'bottomright'}).addTo(map);
+ const pane=map.createPane('places');pane.style.zIndex=350;pane.style.pointerEvents='none';
+ const labels=L.layerGroup().addTo(map);markers=L.layerGroup().addTo(map);
+ let places=placeFallback.map(([name,lat,lng])=>({name,lat,lng,rank:placeRank(name)}));
+ const attr=map.attributionControl;attr.setPrefix(false);attr.addAttribution('Topònims locals · centres aproximats');
+ initRoadOverlay(map,attr);
+ function redrawPlaces(){labels.clearLayers();const selected=chooseLabels(places,map.getZoom(),map.getBounds(),p=>map.latLngToContainerPoint(p),map.getSize());for(const p of selected){const cls=p.rank===0?'major':p.rank===2?'local':'';const icon=L.divIcon({className:'place-label-icon',html:`<span class="place-name ${cls}">${esc(p.name)}</span>`,iconSize:[0,0],iconAnchor:[0,0]});L.marker([p.lat,p.lng],{pane:'places',icon,interactive:false,keyboard:false}).addTo(labels)}}
+ map.on('moveend zoomend resize',redrawPlaces);redrawPlaces();
+ const url='https://analisi.transparenciacatalunya.cat/resource/wpyq-we8x.json?$limit=1000&$select=municipi,latitud,longitud';
+ getJSON(url).then(data=>{const official=parsePlaces(data);if(official.length<900)throw Error('Conjunt incomplet');places=official;attr.removeAttribution('Topònims locals · centres aproximats');attr.addAttribution('Topònims © <a href="https://analisi.transparenciacatalunya.cat/d/wpyq-we8x" target="_blank" rel="noopener">ICGC / Generalitat</a>');redrawPlaces()}).catch(()=>{ $('maphint').textContent='Topònims locals aproximats · font oficial no disponible';$('maphint').classList.add('mapnotice') });
 }
 function visible(){const q=norm($('search').value);return rows.filter(r=>!q||norm([r.code,r.line,r.station,...r.upcoming,...r.candidates.map(c=>c.t.code)].join(' ')).includes(q))}
 function visibleSchedule(){const q=norm($('search').value);return schedule.filter(t=>!q||norm([t.code,t.fullLine,...t.stops.map(s=>s.name)].join(' ')).includes(q))}
