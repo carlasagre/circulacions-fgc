@@ -259,7 +259,7 @@ const FGCAuth=(()=>{
  function redirect(next){const url='./index.html?v=718'+(['previsio','historial'].includes(next)?'&next='+next:'');location.replace(url)}
  async function logout(){const s=read();clear();if(s)try{await request('/auth/v1/logout?scope=local',s.key,s.access_token,undefined)}catch{}redirect()}
  window.addEventListener('storage',e=>{if(e.key===ID&&!e.newValue){document.documentElement.style.visibility='hidden';redirect()}});
- async function register(k,email,password){if(!validKey(k))throw Error('Configuració de registre no vàlida.');await request('/auth/v1/signup?redirect_to='+encodeURIComponent('https://carlasagre.github.io/circulacions-fgc/index.html'),k,'',{email,password});}
+ async function register(k,email,password){if(!validKey(k))throw Error('Configuració de registre no vàlida.');await request('/auth/v1/signup?redirect_to='+encodeURIComponent('https://circulacions-fgc.pages.dev/'),k,'',{email,password});}
  return {read,savedKey,clear,signIn,verify,session,redirect,logout,register};
 })();
 </script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
