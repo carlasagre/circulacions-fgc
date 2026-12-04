@@ -338,7 +338,7 @@ function parseStops(v){try{let a=Array.isArray(v)?v:JSON.parse('['+String(v??'')
 function lineOf(s){return String(s??'').trim().toUpperCase().slice(0,2)}
 function prepare(data){if(!Array.isArray(data))throw Error('Format d’itineraris inesperat');const out=data.filter(t=>t&&t.Tren&&t.Linia&&t['A/D']).map(t=>({code:String(t.Tren),line:lineOf(t.Linia),fullLine:t.Linia,dir:String(t['A/D']),turn:String(t.Torn??'').trim(),nextCode:String(t.Tren_S??'').trim(),stops:stops(t)})).filter(t=>t.stops.length);if(!out.length)throw Error('No hi ha itineraris vàlids');return out}
 let previousMatches=new Map(), originalMatches=new Map(), previousGroup=null, previousSchedule=null, compareMode=false, reviewAdmin=false;
-function presentedRow(r){if(reviewAdmin)return r;return {...r,code:r.code,t:r.t,candidates:[],originalCode:null,reviewEvidence:null,transition:false,retained:false,delay:r.quality==='strong'?r.delay:(r.ontime===false?{label:'Retard'}:null)};}
+function presentedRow(r){if(reviewAdmin)return r;return {...r,code:r.code,t:r.t,candidates:[],originalCode:null,reviewEvidence:null,transition:false,retained:false,delay:r.delay};}
 function setReviewRole(value){reviewAdmin=value===true;document.body.classList.toggle('fgc-review-admin',reviewAdmin);$('accessAdmin').hidden=!reviewAdmin;$('cloudAdmin').hidden=!reviewAdmin;if(!reviewAdmin&&$('cloudDialog').open)$('cloudDialog').close();const opt=$('sqFilter').querySelector('option[value="review"]');opt.hidden=!reviewAdmin;opt.disabled=!reviewAdmin;if(!reviewAdmin){compareMode=false;$('compare').setAttribute('aria-pressed','false');if($('sqFilter').value==='review')$('sqFilter').value='all';}if($('dialog').open)$('dialog').close();if(appStarted)render();}
 // Comparator derived from GeoMatching (fgcagents/geomatching, MIT). Same snapshot and selected itinerary group.
 // This models its greedy identification logic; it is not a connection to another user's browser.
@@ -391,23 +391,54 @@ function relativeOrder(a,b){
 }
 function orderCompatible(a,x,b,y){const rel=relativeOrder(a,b);if(!rel)return true;const ax=x.t.stops.find(s=>stationKey(s.name)===rel.station),by=y.t.stops.find(s=>stationKey(s.name)===rel.station);if(!ax||!by)return true;const d=serviceMinute(ax.m)-serviceMinute(by.m);return rel.ahead===0?d<=0:d>=0;}
 // Retard horari a l'última observació; no és l'hora real de sortida/arribada certificada.
- function delayInfo(api,t,now,quality){
-  const unknown=()=>api.ontime===false?{label:'Retard sense xifra',basis:'geotren'}:null;
-  if(!t||quality!=='strong'||!Number.isFinite(now))return unknown();
-  const station=typeof api.station==='string'&&api.station.trim()?stationKey(api.station):'';
-  const next=stationKey(api.upcoming?.[0]||'');
-  if(!station&&!next)return unknown();
-  const hits=t.stops.map((p,i)=>({p,i})).filter(({p})=>stationKey(p.name)===(station||next));
-  if(hits.length!==1)return unknown();
-  const {p,i}=hits[0];
-  // Al terminal, el temps estacionat després d'arribar no és retard d'arribada.
-  if(station&&(i===0||i===t.stops.length-1))return unknown();
-  const d=Math.floor(serviceMinute(now))-serviceMinute(p.m);
-  if(!Number.isFinite(d))return unknown();
-  if(!station&&d<=0)return unknown();
-  const minutes=Math.max(0,d),basis=station?'station':'minimum';
-  return {label:minutes===0?'0 min':(station?'+':'≥ +')+minutes+' min',minutes,basis,station:p.name,planned:p.time};
+// Estimacions en directe: no alteren la confiança de la identificació ni els registres del núvol.
+function delaySegmentFraction(api,t,i){
+ if(i<1||!api.coords)return null;
+ const from=stationKey(t.stops[i-1].name),to=stationKey(t.stops[i].name);
+ const branch=t.line==='R6'||SCH_R6.includes(from)||SCH_R6.includes(to)?'R6':'R5';
+ const g=schGeo[branch],a=g?.stops.find(s=>s.code===from),b=g?.stops.find(s=>s.code===to);
+ if(!a||!b||Math.abs(b.along-a.along)<50)return null;
+ const p=schProjection(api.coords,g.path);
+ if(!p||p.distance>150)return null;
+ const f=(p.along-a.along)/(b.along-a.along);
+ return f>=0&&f<=1?f:null;
+}
+function delayInfo(api,t,now,quality){
+ const unknown=()=>api.ontime===false?{label:'Retard sense xifra',basis:'geotren'}:null;
+ if(!t||!Number.isFinite(now))return unknown();
+ const station=stationKey(api.station),next=stationKey(api.upcoming?.[0]||'');
+ if(!station&&!next)return unknown();
+ const hits=t.stops.map((p,i)=>({p,i})).filter(({p})=>stationKey(p.name)===(station||next));
+ if(hits.length!==1)return unknown();
+ const {p,i}=hits[0],clock=Math.floor(serviceMinute(now)),planned=serviceMinute(p.m),d=clock-planned;
+ if(!Number.isFinite(d))return unknown();
+ // Geotren en hora i numeració dubtosa: no convertir una contradicció en un fals retard.
+ if(quality!=='strong'&&api.ontime===true&&d>=5)return null;
+ if(station&&i===t.stops.length-1)return unknown(); // No sumar temps estacionat a destí.
+ if(station){
+  if(i===0){
+   if(api.ontime!==false||d<=0||d>10)return unknown();
+   return {label:'≈ +'+d+' min',minutes:d,basis:'origin',station:p.name,planned:p.time};
+  }
+  if(d<0&&api.ontime===false)return unknown();
+  const minutes=Math.max(0,d),estimated=quality!=='strong';
+  return {label:(estimated?'≈ ':'')+(minutes?'+'+minutes:'0')+' min',minutes,basis:'station',station:p.name,planned:p.time};
  }
+ if(i===0)return unknown();
+ // Si encara no ha arribat i ja ha superat l'hora prevista, tenim un mínim.
+ if(d>0)return {label:'≥ +'+d+' min',minutes:d,basis:'minimum',station:p.name,planned:p.time};
+ const prev=t.stops[i-1],prevPlanned=serviceMinute(prev.m),span=planned-prevPlanned;
+ if(!Number.isFinite(span)||span<=0)return unknown();
+ const f=delaySegmentFraction(api,t,i);
+ if(f!==null){
+  const estimate=Math.max(0,Math.floor(clock-(prevPlanned+span*f)+1e-8));
+  if(estimate>0||api.ontime!==false)return {label:'≈ '+(estimate?'+'+estimate:'0')+' min',minutes:estimate,basis:'segment',station:p.name,previous:prev.name,previousPlanned:prev.time,planned:p.time};
+ }
+ // Si la projecció no és fiable, oferir només una forquilla horària condicionada al tram.
+ const upper=Math.max(0,clock-prevPlanned);
+ if(api.ontime===false&&upper>0)return {label:'0–'+upper+' min',minutes:0,upper,basis:'range',station:p.name,previous:prev.name,previousPlanned:prev.time,planned:p.time};
+ return unknown();
+}
 
 // Occupancy and composition: do not infer coupling from repeated percentages or proximity.
 const occCars=['m1','mi','ri','m2'];
@@ -475,10 +506,18 @@ function occSignal(data){const v=serviceOcc(data),level=Object.prototype.hasOwnP
 function occSignalShapes(level){const c=OCC_SIGNAL[level]?.color??OCC_SIGNAL[0].color;return `<rect x=".5" y=".5" width="19" height="19" rx="4.5" fill="#253638" stroke="#71817d" stroke-width=".8"/>`+(level===0?'<path d="M5.5 10h9" stroke="#c2b9ae" stroke-width="1.8" stroke-linecap="round"/>':[0,1,2].map((i)=>`<rect x="${4+i*4.5}" y="${15-(5+i*3.5)}" width="3.3" height="${5+i*3.5}" rx=".8" fill="${i<level?c:'#52605e'}"/>`).join(''))}
 function occSignalHTML(v){return `<span class="occ-signal" title="${esc(v.label)}" role="img" aria-label="${esc(v.label)}"><svg viewBox="0 0 20 20" aria-hidden="true">${occSignalShapes(v.level)}</svg></span>`}
 function occSignalLegend(){return '<b>Última ocupació:</b>'+[1,2,3,0].map(level=>`<span>${occSignalHTML({level,label:OCC_SIGNAL[level].name})}${level===0?'Sense nivell':OCC_SIGNAL[level].name}</span>`).join('')}
-function delayState(r){if(stale)return 'unknown';if(Number.isFinite(r.delay?.minutes)){if(r.delay.minutes>=5)return 'incident';if(r.delay.minutes>=3)return 'minor';return 'on'}return r.ontime===false?'unquantified':r.ontime===true?'on':'unknown'}
+function delayState(r){if(stale)return 'unknown';if(r.delay?.basis==='range')return r.delay.upper>=3?'unquantified':'on';if(Number.isFinite(r.delay?.minutes)){if(r.delay.minutes>=5)return 'incident';if(r.delay.minutes>=3)return 'minor';return 'on'}return r.ontime===false?'unquantified':r.ontime===true?'on':'unknown'}
 function markerPunctualClass(r){return ({incident:'punctual-late',minor:'punctual-minor',unquantified:'punctual-minor',on:'punctual-on',unknown:'punctual-unknown'})[delayState(r)]}
 function delayPillClass(r){return ({incident:'service-incident',minor:'service-late',unquantified:'service-late',on:'service-on',unknown:'service-unknown'})[delayState(r)]}
-function delayDetail(r){if(stale)return 'Dades antigues; retard actual no disponible.';const d=r.delay;if(d?.basis==='station')return stationName(d.station)+' · Hora programada '+d.planned+' · Consulta '+(last?clockText(last):'—')+'. Diferència horària mentre consta estacionat, no hora real de sortida.';if(d?.basis==='minimum')return 'Encara no ha arribat a '+stationName(d.station)+' · Hora programada '+d.planned+' · Consulta '+(last?clockText(last):'—')+'. Retard mínim; entre estacions no es coneix la xifra exacta.';return 'No es pot calcular un retard horari fiable. A destí, consulta el registre d’arribada.'}
+function delayDetail(r){
+ if(stale)return 'Dades antigues; retard actual no disponible.';
+ const d=r.delay,when=' · Consulta '+(last?clockText(last):'—');
+ if(d?.basis==='station')return stationName(d.station)+' · Hora programada '+d.planned+when+'. Diferència horària mentre consta estacionat; no és una hora de sortida certificada.';
+ if(d?.basis==='origin')return stationName(d.station)+' · Sortida programada '+d.planned+when+'. Temps transcorregut des de l’hora prevista mentre consta a origen; sortida encara no observada.';
+ if(d?.basis==='minimum')return 'Encara no ha arribat a '+stationName(d.station)+' · Hora programada '+d.planned+when+'. Retard mínim respecte a l’itinerari assignat.';
+ if(d?.basis==='segment'||d?.basis==='range')return stationName(d.previous)+' ('+d.previousPlanned+') → '+stationName(d.station)+' ('+d.planned+')'+when+(d.basis==='segment'?'. Estimació segons la posició sobre el traçat i les hores programades.':'. Forquilla segons les hores programades del tram; la posició no permet precisar més.');
+ return 'No es disposa d’una referència horària prou precisa. A destí, consulta el registre d’arribada.';
+}
 function unitMini(){return '<svg viewBox="0 0 90 23" aria-hidden="true"><g fill="#d8e3e9" stroke="currentColor" stroke-width="1.5"><path d="M2 19V10Q2 4 9 4H28V19Z"/><rect x="31" y="4" width="28" height="15" rx="2"/><path d="M62 4H81Q88 4 88 10V19H62Z"/></g><g stroke="currentColor" stroke-width="1.5"><path d="M9 10h13m16 0h14m16 0h13M8 21h15m15 0h14m16 0h14"/></g></svg>'}
 function serviceOccMarkup(data,source='',at=null,extra='',large=false){
  const d=data??{},v=serviceOcc(d),f=v.count===2?'Doble · 6 cotxes':v.count===1?'Simple · 3 cotxes':'Composició no disponible';
@@ -563,7 +602,7 @@ function match(features,now){
  });previousMatches=next;return result;
 }
 
-function delayLabel(r){if(stale)return '';if(Number.isFinite(r.delay?.minutes)&&r.delay.minutes>0)return r.delay.label;if(r.ontime===false)return 'Retard sense xifra';return ''}
+function delayLabel(r){if(stale)return '';if(r.delay?.basis==='range'||Number.isFinite(r.delay?.minutes)&&(r.delay.minutes>0||r.ontime===false))return r.delay.label;if(r.ontime===false)return 'Retard sense xifra';return ''}
 function codeLabel(r){return r.code?r.code:reviewAdmin?r.line+' · s/c':'Tren '+r.line}
 async function getJSON(url){const ctrl=new AbortController();const timeout=setTimeout(()=>ctrl.abort(),12000);try{const r=await fetch(url,{signal:ctrl.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(timeout)}}
 function state(text,kind=''){ $('status').textContent=text;$('dot').className='dot '+kind}
@@ -601,7 +640,7 @@ function arrivalHTML(t,a){return '<div class="arrival-panel"><b>Arribada a dest�
 function archiveDay(){return $('historyDate').value||serviceDate()}
 function archiveItems(){const day=archiveDay(),q=norm($('search').value),hm=minute($('historyTime').value),from=hm===null?null:serviceMinute(hm),to=from===null?null:from+60;const hist=Object.values(arrivalHistory).filter(a=>a&&a.day===day&&a.group===group&&a.trip?.stops?.length);const entries=new Map();if(day===serviceDate()||demo)for(const t of schedule)entries.set(tripKey(t,day,group),{t,a:null});if(!demo)for(const a of hist)entries.set(tripKey(a.trip,day,group),{t:a.trip,a});return [...entries.values()].filter(({t})=>{const start=serviceMinute(t.stops[0].m),end=serviceMinute(t.stops.at(-1).m);return (from===null||start<to&&end>=from)&&(!q||norm([t.code,t.fullLine,t.turn,...t.stops.flatMap(s=>[s.name,stationName(s.name)])].join(' ')).includes(q))}).sort((x,y)=>serviceMinute(x.t.stops[0].m)-serviceMinute(y.t.stops[0].m))}
 function setCirculationTab(more){showSchedules=more;$('liveTab').classList.toggle('active',!more);$('liveTab').setAttribute('aria-pressed',String(!more));$('archiveControls').classList.toggle('hide',!more);$('liveStats').classList.toggle('hide',more);render()}
-function punctualText(r){const state=delayState(r);if(stale)return 'Dades antigues';if(state==='incident')return r.delay.label+' · Incidència';if(state==='minor')return r.delay.label+' · Retard';if(state==='unquantified')return 'Retard sense xifra';if(state==='on')return Number.isFinite(r.delay?.minutes)?r.delay.label+' · Dins del marge':'En hora · Geotren';return 'No disponible'}
+function punctualText(r){const state=delayState(r);if(stale)return 'Dades antigues';if(state==='incident')return r.delay.label+' · Incidència';if(state==='minor')return r.delay.label+' · Retard';if(state==='unquantified')return r.delay?.basis==='range'?r.delay.label+' · Estimació':'Retard sense xifra';if(state==='on')return Number.isFinite(r.delay?.minutes)?r.delay.label+' · Dins del marge':'En hora · Geotren';return 'No disponible'}
 function liveSummary(r,t){return `<div class="live-delay-panel ${delayPillClass(r)}"><span>Retard respecte a l’itinerari</span><strong>${esc(punctualText(r))}</strong><small>${esc(delayDetail(r))}</small></div><div class="trip-summary"><div><span>Propera estació</span><b>${esc(stationName(r.upcoming[0]))}</b></div><div><span>Estat · Geotren</span><b class="${stale?'unknown':r.ontime===true?'punctual':r.ontime===false?'late':'unknown'}">${stale?'Dades antigues':r.ontime===true?'En hora':r.ontime===false?'No en hora':'No disponible'}</b></div><div><span>Torn de maquinista ${reviewAdmin&&r.quality!=='strong'?'provisional':'programat'}</span><b>${esc(t?.turn||'No disponible')}</b></div>${reviewAdmin?`<div><span>Identificació</span><b>${esc(quality(r))}</b></div>`:''}</div>`}
 function refreshLiveDetail(){if(!$('dialog').open||!occSelection)return;const raw=rows.find(x=>x.id===occSelection.id);const r=raw?presentedRow(raw):null;const el=$('liveSummary');if(!el)return;if(!r||occSelection.gen!==generation||r.code!==occSelection.code||(!demo&&!r.stableId)){el.innerHTML='<p class="note">La circulació ja no es pot seguir. Torna a obrir-ne la fitxa.</p>';return}el.innerHTML=liveSummary(r,r.t);const a=$('arrivalLive');if(a&&r.t)a.innerHTML=arrivalHTML(r.t,demo?null:getArrival(r.t))}
 async function refresh(){if(demo||busy)return;if(activeCalendar&&activeCalendar.day!==serviceDate()){clearCalendar('Canvi de jornada. Consultant el calendari…','Servei pendent');await syncCalendar(true);return;}if(!group||!activeCalendar?.supported){await syncCalendar(true);return}if(!schedule.length){if(group!=='local')await selectGroup(group);return}const token=generation;busy=true;$('refresh').disabled=true;try{const d=await getJSON(endpoint);if(token!==generation)return;if(activeCalendar?.day!==serviceDate()){clearCalendar('Canvi de jornada. Consultant el calendari…','Servei pendent');return;}if(!Array.isArray(d.features))throw Error('Format inesperat');const observed=new Date();rows=match(d.features,Math.floor(serviceClock(observed))%1440);last=observed;stale=false;recordArrivals(rows,last,group);state('Geotren consultat · '+last.toLocaleTimeString('ca-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · '+schedule.length+' itineraris','ok');render();refreshLiveDetail();refreshOccupancyPanel()}catch(e){if(token!==generation)return;stale=true;previousObservations.clear();previousMatches.clear();state(last?'Connexió perduda · última consulta '+last.toLocaleTimeString('ca-ES',{timeZone:'Europe/Madrid'})+' · dades antigues':'No s’ha pogut connectar a Geotren. Consulta horaris o prova la demo.','error');render();refreshLiveDetail();refreshOccupancyPanel()}finally{if(token===generation){busy=false;$('refresh').disabled=false}}}
