@@ -26,7 +26,276 @@ button,input,select{font-family:inherit}button:focus-visible,a:focus-visible,inp
 /* Incidències: vista independent del quadre general. */
 .inc-tabs{display:flex;gap:6px;margin:0 0 14px;padding:5px;border:1px solid #d8e2e8;border-radius:14px;background:#fff;width:max-content;max-width:100%}.inc-tabs button{border:0;background:transparent;color:#607481;min-height:44px;padding:10px 19px;border-radius:10px;font-weight:700}.inc-tabs button[aria-pressed=true]{background:#203946;color:#fff}.inc-title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.inc-title h2{margin:0;font-size:23px;letter-spacing:-.6px}.inc-title p{margin:5px 0 0}.inc-filters{display:flex;gap:9px;flex-wrap:wrap;align-items:end;margin:12px 0}.inc-filters label{display:grid;gap:4px;flex:1;min-width:130px;font-size:12px;font-weight:650;color:#526976}.inc-filters select{max-width:100%;width:100%;min-height:44px}.inc-kpis{margin-bottom:14px}.inc-rank .barrow{grid-template-columns:minmax(90px,1fr) minmax(40px,1fr) auto}.inc-list{display:grid;gap:9px}.inc-trip{background:#fff;border:1px solid #d8e2e8;border-radius:13px;overflow:hidden}.inc-trip summary{list-style:none;cursor:pointer;padding:14px;display:grid;gap:10px}.inc-trip summary::-webkit-details-marker{display:none}.inc-trip summary:focus-visible{outline:2px solid #648a9e;outline-offset:-3px}.inc-trip[open] summary{border-bottom:1px solid #e1e9ee}.inc-trip-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.inc-code{font-size:21px;font-weight:800;letter-spacing:-.5px}.inc-tag{font-size:11px;font-weight:750;border-radius:7px;padding:5px 8px;display:inline-block;background:#e8eef2;color:#526976}.inc-red{color:#a62339}.inc-amber{color:#936016}.inc-green{color:#34745b}.inc-gray{color:#607481}.inc-tag.inc-red{background:#fbe6e8}.inc-tag.inc-amber{background:#fff1d7}.inc-tag.inc-green{background:#e5f1e9}.inc-route{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.inc-route div{padding:9px 10px;background:#f3f6f7;border-radius:9px;min-width:0}.inc-route small,.inc-route strong{display:block;overflow-wrap:anywhere}.inc-route small{color:#637986;font-size:11px;margin-bottom:3px}.inc-route strong{font-size:13px}.inc-body{padding:14px}.inc-timeline{display:grid;gap:0;margin-top:8px}.inc-stop{display:grid;grid-template-columns:13px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #e7edf0}.inc-stop i{width:10px;height:10px;border:2px solid currentColor;border-radius:50%;background:currentColor}.inc-stop b{font-size:14px;color:#203946}.inc-stop small{display:block;color:#637986;font-size:11px}.inc-stop strong{font-size:13px;white-space:nowrap}.inc-gap{padding:8px 0 8px 23px;font-size:11px;color:#647988;border-bottom:1px dashed #dce5e9}.inc-legend{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.inc-more{width:100%;margin-top:10px}.inc-fresh{font-size:12px;color:#627785}.inc-day-bars{display:grid;gap:8px}.inc-day-row{display:grid;grid-template-columns:68px 1fr 30px;align-items:center;gap:8px;font-size:12px}.inc-day-track{height:12px;display:flex;overflow:hidden;background:#e8eef2;border-radius:5px}.inc-day-track i{height:100%}.inc-empty{padding:18px;border:1px dashed #d8e2e8;border-radius:12px;color:#647988;background:#fff}.inc-units-note{font-size:11px;color:#627785}.inc-sortbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.inc-sortbar select{min-height:42px}.inc-chevron{color:#627785;font-weight:700}.inc-trip[open] .inc-chevron{transform:rotate(180deg)}
 @media(max-width:760px){.inc-tabs{width:100%;margin-bottom:10px}.inc-tabs button{flex:1;padding:8px 10px;font-size:13px}.inc-title h2{font-size:19px}.inc-filters label{min-width:120px}.inc-filters select,.inc-sortbar select{font-size:16px}.inc-route{gap:5px}.inc-route div{padding:7px 6px}.inc-route strong{font-size:12px}.inc-route small{font-size:10px}.inc-trip summary,.inc-body{padding:10px}.inc-code{font-size:18px}.inc-stop strong{font-size:12px}.inc-kpis{margin-bottom:10px}.inc-stop b{font-size:13px}.inc-title{gap:7px}}
-</style></head><body class="cc-secondary"><header class="fgc-header"><a class="fgc-brand" href="./index.html?v=718">Circulacions <span>FGC</span></a><nav class="fgc-nav" aria-label="Navegació principal"><a href="./index.html?v=718"><svg class="navicon" viewBox="0 0 24 24" aria-hidden="true"><path d='M2 5l6-3 8 3 6-3v17l-6 3-8-3-6 3zM8 2v17M16 5v17'/></svg><span>Mapa</span></a><a href="./index.html?v=718&view=list"><svg class="navicon" viewBox="0 0 24 24" aria-hidden="true"><rect x='5' y='3' width='14' height='15' rx='2'/><path d='M5 11h14M8 21l2-3m6 3-2-3M8 14h1m6 0h1'/></svg><span>Circulacions</span></a><a href="./index.html?v=718&view=itinerary"><svg class="navicon" viewBox="0 0 24 24" aria-hidden="true"><circle cx='5' cy='5' r='2'/><circle cx='19' cy='19' r='2'/><path d='M7 5h9a4 4 0 010 8H8a3 3 0 000 6h9'/></svg><span>Itineraris</span></a><a href="./previsio.html?v=718"><svg class="navicon" viewBox="0 0 24 24" aria-hidden="true"><path d='M3 3v18h18M6 15l4-5 4 3 6-7M15 6h5v5'/></svg><span>Previsió</span></a><a href="./historial.html?v=718" aria-current="page"><svg class="navicon" viewBox="0 0 24 24" aria-hidden="true"><path d='M3 3v18h18M7 16v-5m5 5V7m5 9v-9'/></svg><span>Estadístiques</span></a></nav><button id="logout" class="fgc-exit hidden">Sortir</button></header><main><div class="dash-title"><div><h1 class="page-title">Estadístiques</h1><p class="note">Anàlisi del servei · dades observades</p></div></div><section id="loginBox" class="surface"><h2>Comprovant la sessió…</h2><p class="note">Connectant amb l’accés principal.</p><a href="./index.html?v=718&amp;next=historial">Tornar a l’entrada principal</a></section><div class="inc-tabs" id="analysisTabs" aria-label="Apartat d'estadístiques" hidden><button id="overviewTab" aria-pressed="true">Visió general</button><button id="incidentsTab" aria-pressed="false">Incidències ≥5 min</button></div><section id="controls" class="surface" hidden><div class="periods" aria-label="Període"><button data-days="1" aria-pressed="true">Avui</button><button data-days="yesterday" aria-pressed="false">Ahir</button><button data-days="7" aria-pressed="false">7 dies</button><button data-days="30" aria-pressed="false">30 dies</button></div><div class="filterbar"><label>Des de<input type="date" id="from"></label><label>Fins a<input type="date" id="to"></label><label>Línia<select id="line"><option value="">Totes</option><option>L8</option><option>S3</option><option>S4</option><option>S8</option><option>S9</option><option>R5</option><option>R6</option></select></label><label>Grup<select id="group"><option value="">Tots</option><option>000_100</option><option>200_300</option><option>400_500</option></select></label><label>Circulació<input id="code" type="search" placeholder="Ex. P457"></label><label>Composició<select id="units"><option value="">Totes</option><option value="1">Simple</option><option value="2">Doble</option></select></label><button class="primary" id="load">Consultar</button></div><p class="note inc-units-note" id="incControlNote" hidden>Incidències: no s’aplica el filtre de composició, perquè el resum agrupa tota la circulació. Arxiu de 180 dies; consulta de fins a 30 jornades.</p><p id="overviewControlNote" class="note" style="margin-bottom:0">Jornada 04:00–03:59 · Històric parcial des de l’inici de captura. Mostres d’ocupació i registres no terminals: retenció configurada inicialment de 14 dies.</p></section><p id="status" class="statusline" role="status"></p><div id="results" hidden><div id="kpis" class="kpis"></div><div class="viz-grid"><section class="surface"><div class="panel-head"><div><h2>Puntualitat per línia</h2><p class="note">Arribades a destí classificables</p></div></div><div id="punctual"></div></section><section class="surface"><div class="panel-head"><div><h2>Ocupació segons l’hora</h2><p class="note">Mitjana de l’indicador comú de les mostres</p></div></div><div id="hourly" class="chart-scroll"></div></section><section class="surface wide"><div class="panel-head"><div><h2>Mapa de calor d’ocupació</h2><p class="note">Línia × franja de 2 hores · prem una casella per veure les mostres</p></div></div><div id="heat" class="heat-scroll"></div><div class="legend"><span><i style="background:#c9e6d5"></i>0–39%</span><span><i style="background:#f0d99c"></i>40–64%</span><span><i style="background:#efac80"></i>65–79%</span><span><i style="background:#b94a4b"></i>80–100%</span><span><i style="background:#e8eef2"></i>Sense dades</span></div><div id="heatDetail" class="detailbox" hidden></div></section><section class="surface"><div class="panel-head"><div><h2>Estacions amb indicador més alt</h2><p class="note">Mitjana de mostres, no volum de viatgers</p></div></div><div id="stationsRank"></div></section><section class="surface"><div class="panel-head"><div><h2>Composició simple / doble</h2><p class="note">Comparació descriptiva · no ajustada per demanda</p></div></div><div id="formationStats" class="split"></div><h2 style="font-size:15px;margin:18px 0 8px">Arribades amb retard observat</h2><div id="lateRank" class="data-list"></div></section><section class="surface wide"><div class="panel-head"><div><h2>Perfil de circulació</h2><p class="note">Mesures observades agrupades per estació i composició</p></div></div><select id="trip" class="select tripsel" aria-label="Circulació"></select><div id="tripProfile" style="margin-top:10px"></div></section><section class="surface wide"><div class="panel-head"><div><h2>Evolució per jornada</h2><p class="note">Les jornades sense mesures queden buides</p></div></div><div id="daily" class="chart-scroll"></div></section></div><details class="surface details-panel"><summary>Registres detallats i exportació</summary><div class="filterbar"><label>Tipus de registre<select id="kind"><option value="terminal">Arribades a destí</option><option value="station">Parades observades</option><option value="occupancy">Ocupació per estació</option><option value="segment">Observacions de tram</option></select></label><button id="csv">Exportar CSV</button></div><p id="coverage" class="note"></p><div class="tablewrap"><table><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table></div></details><p class="note">Indicador comú publicat dels cotxes: no és un percentatge global de tren verificat ni una estimació de viatgers. Les hores de pas són observacions, no dades certificades. Les dades absents no equivalen a zero ni a absència de servei. Els llindars de color són orientatius.</p></div><div id="incidentResults" hidden>
+</style><script id="fgc-theme-init">(function(){try{var t=localStorage.getItem('fgc_visual_theme');if(t==='night'||t==='soft')document.documentElement.dataset.fgcTheme=t;}catch(e){}})();</script><style id="fgc-theme-css">html[data-fgc-theme="soft"] body{background:#e9e6de;color:#22333f;}
+html[data-fgc-theme="soft"] .fgc-exit{border:1px solid #536a74;color:#f1f1f1;background:transparent;border-radius:8px;}
+html[data-fgc-theme="soft"] .navicon{stroke:currentColor;}
+html[data-fgc-theme="soft"] a{color:#3b655e;}
+html[data-fgc-theme="soft"]{--cc-bg:#e9e6de;--cc-ink:#22333f;--cc-muted:#6f7f8a;--cc-line:#d4cfc5;--cc-green:#366d5e;}
+html[data-fgc-theme="soft"] body{background:var(--cc-bg);color:var(--cc-ink);}
+html[data-fgc-theme="soft"] .header,html[data-fgc-theme="soft"] .fgc-header{background:radial-gradient(ellipse at 0% 0%,#284b56 0%,transparent 55%),linear-gradient(155deg,#172e3b,#101f2c 80%);color:#d8e5ea;border:0;}
+html[data-fgc-theme="soft"] .header .brand h1,html[data-fgc-theme="soft"] .fgc-brand{color:#e2e9ec;}
+html[data-fgc-theme="soft"] .header h1 span,html[data-fgc-theme="soft"] .fgc-brand span{color:var(--cc-accent);}
+html[data-fgc-theme="soft"] .primary-nav .btn,html[data-fgc-theme="soft"] .primary-nav a,html[data-fgc-theme="soft"] .fgc-nav a{color:#b4c6cf;border:1px solid transparent!important;border-radius:10px;background:transparent;}
+html[data-fgc-theme="soft"] .primary-nav .btn.active,html[data-fgc-theme="soft"] .primary-nav .btn[aria-current=page],html[data-fgc-theme="soft"] .fgc-nav a[aria-current=page]{background:linear-gradient(100deg,#b9da882b,#b9da880b);color:#d3eab0;border-color:#b9da8833!important;}
+html[data-fgc-theme="soft"] .primary-nav .btn:hover,html[data-fgc-theme="soft"] .primary-nav a:hover,html[data-fgc-theme="soft"] .fgc-nav a:hover{background:#ffffff0c;color:#f1f1f1;}
+html[data-fgc-theme="soft"] .navicon{stroke:currentColor;}
+html[data-fgc-theme="soft"] button:focus-visible,html[data-fgc-theme="soft"] a:focus-visible,html[data-fgc-theme="soft"] input:focus-visible,html[data-fgc-theme="soft"] select:focus-visible,html[data-fgc-theme="soft"] summary:focus-visible{outline:2px solid #6fa88d;}
+html[data-fgc-theme="soft"] .cc-view-title,html[data-fgc-theme="soft"] .page-title{color:var(--cc-ink);}
+html[data-fgc-theme="soft"] .cc-heading .cc-date{color:#5f727c;}
+html[data-fgc-theme="soft"] .cc-distribution{border:1px solid var(--cc-line);border-radius:14px;background:#f0eee9;color:var(--cc-ink);}
+html[data-fgc-theme="soft"] .cc-dist-title span:last-child{color:var(--cc-muted);}
+html[data-fgc-theme="soft"] .cc-track{background:#e8e5dd;border-radius:99px;}
+html[data-fgc-theme="soft"] .cc-track i{border-radius:2px;}
+html[data-fgc-theme="soft"] .cc-track i:first-child{border-radius:99px 2px 2px 99px;}
+html[data-fgc-theme="soft"] .cc-track i:last-child{border-radius:2px 99px 99px 2px;}
+html[data-fgc-theme="soft"] .cc-legend{color:#667983;}
+html[data-fgc-theme="soft"] .cc-legend i{border-radius:2px;}
+@media (min-width:1100px){html[data-fgc-theme="soft"] .header,html[data-fgc-theme="soft"] .fgc-header{border-radius:0;}
+html[data-fgc-theme="soft"] .header .brand,html[data-fgc-theme="soft"] .fgc-brand{border-bottom:1px solid #ffffff17;}
+html[data-fgc-theme="soft"] .primary-nav,html[data-fgc-theme="soft"] .fgc-nav,html[data-fgc-theme="soft"] .fgc-header .fgc-nav{background:none;border:0;}
+html[data-fgc-theme="soft"] .account-menu{border-top:1px solid #ffffff18;}
+html[data-fgc-theme="soft"] .account-menu summary{border:0;border-radius:8px;color:#c4d5de;}
+html[data-fgc-theme="soft"] .fgc-header .fgc-exit{background:#ffffff07!important;border:1px solid #ffffff24!important;color:#c3d3dc!important;}}
+html[data-fgc-theme="soft"] .note{color:#677884;}
+html[data-fgc-theme="soft"] .error{color:#9e3b2a;}
+html[data-fgc-theme="soft"] .surface{background:#f0eee9;border:1px solid #d3cec4;border-radius:15px;}
+html[data-fgc-theme="soft"] .filterbar label{color:#5b6d78;}
+html[data-fgc-theme="soft"] .filterbar label input,html[data-fgc-theme="soft"] .filterbar label select,html[data-fgc-theme="soft"] button,html[data-fgc-theme="soft"] .select{border:1px solid #d0cbc0;background:#f0eee9;color:#2c3f4c;border-radius:8px;}
+html[data-fgc-theme="soft"] .primary{background:#234b43;color:#f1f1f1;border-color:#234b43;}
+html[data-fgc-theme="soft"] .periods{background:#e5e1d8;border-radius:10px;}
+html[data-fgc-theme="soft"] .periods button{background:transparent;border:0;color:#5a6d78;}
+html[data-fgc-theme="soft"] .periods button[aria-pressed=true]{background:#f0eee9;color:#30504a;}
+html[data-fgc-theme="soft"] .kpi{background:#f0eee9;border:1px solid #d3cec4;border-radius:13px;}
+html[data-fgc-theme="soft"] .kpi:before{background:var(--mark,#7495a6);}
+html[data-fgc-theme="soft"] .kpi small{color:#647884;}
+html[data-fgc-theme="soft"] .kpi strong{color:#193e4d;}
+html[data-fgc-theme="soft"] .track{background:#e8e5de;border-radius:8px;}
+html[data-fgc-theme="soft"] .track i{border-radius:8px;background:#5a9c82;}
+html[data-fgc-theme="soft"] .line-tag{color:#31505d;background:#e9e5de;border-radius:6px;}
+html[data-fgc-theme="soft"] .chart text{fill:#667984;}
+html[data-fgc-theme="soft"] .heat .axis{color:#687984;}
+html[data-fgc-theme="soft"] .heat button{border:1px solid transparent;border-radius:6px;}
+html[data-fgc-theme="soft"] .heat button[data-selected=true]{outline:2px solid #213e50;}
+html[data-fgc-theme="soft"] .legend{color:#6d7c88;}
+html[data-fgc-theme="soft"] .legend i{border-radius:2px;}
+html[data-fgc-theme="soft"] .empty{color:#74858f;}
+html[data-fgc-theme="soft"] .detailbox{background:#ece9e3;border-radius:10px;}
+html[data-fgc-theme="soft"] .rankrow{border-bottom:1px solid #d9d4cb;}
+html[data-fgc-theme="soft"] .rankrow:last-child{border:0;}
+html[data-fgc-theme="soft"] .rankrow small{color:#70838d;}
+html[data-fgc-theme="soft"] table{border-collapse:collapse;}
+html[data-fgc-theme="soft"] th,html[data-fgc-theme="soft"] td{border-bottom:1px solid #d8d4cb;}
+html[data-fgc-theme="soft"] th{background:#eae8e1;color:#465b67;}
+html[data-fgc-theme="soft"] td.late{color:#9e4b22;}
+html[data-fgc-theme="soft"] td.ontime{color:#38745e;}
+html[data-fgc-theme="soft"] .chart-note{color:#667984;}
+html[data-fgc-theme="soft"] .muted{color:#71818c;}
+html[data-fgc-theme="soft"] .coverage-chip{color:#46606b;background:#e9e6de;border-radius:6px;}
+@media (max-width:760px){html[data-fgc-theme="soft"] .surface{border-radius:10px;}}
+@media (max-width:760px){html[data-fgc-theme="soft"] #shell>.header .account-menu summary{border:0;}
+html[data-fgc-theme="soft"] #shell>.header .primary-nav,html[data-fgc-theme="soft"] .fgc-header .fgc-nav{background:#192d35!important;border:0!important;border-top:1px solid #41555d!important;border-radius:0!important;}
+html[data-fgc-theme="soft"] #shell>.header .primary-nav .btn,html[data-fgc-theme="soft"] #shell>.header .primary-nav a,html[data-fgc-theme="soft"] .fgc-header .fgc-nav a{border-radius:7px;}
+html[data-fgc-theme="soft"] #shell>.top{border:0;border-bottom:1px solid #d3cec3;border-radius:0;}
+html[data-fgc-theme="soft"] #shell .mapwrap,html[data-fgc-theme="soft"] #shell .list{border:0;border-radius:0;}
+html[data-fgc-theme="soft"] #shell .mapmode,html[data-fgc-theme="soft"] #shell[data-mapmode=scheme] .mapmode{border-radius:8px;}
+html[data-fgc-theme="soft"] #shell .maptools{border-radius:8px;}
+html[data-fgc-theme="soft"] #shell .maptools .btn{border-radius:6px;}
+html[data-fgc-theme="soft"] #shell .stat{border-radius:7px!important;}
+html[data-fgc-theme="soft"] #shell[data-view=list] .train{border-radius:9px;}
+html[data-fgc-theme="soft"] body.cc-secondary .metric,html[data-fgc-theme="soft"] body.cc-secondary .stat{border-radius:9px;}
+html[data-fgc-theme="soft"] body.cc-secondary #trains>.panel{border-radius:10px;}}
+html[data-fgc-theme="soft"] .inc-tabs{border:1px solid #d4cfc5;border-radius:14px;background:#f0eee9;}
+html[data-fgc-theme="soft"] .inc-tabs button{border:0;background:transparent;color:#6d7c86;border-radius:10px;}
+html[data-fgc-theme="soft"] .inc-tabs button[aria-pressed=true]{background:#203946;color:#f1f1f1;}
+html[data-fgc-theme="soft"] .inc-filters label{color:#5f717b;}
+html[data-fgc-theme="soft"] .inc-trip{background:#f0eee9;border:1px solid #d4cfc5;border-radius:13px;}
+html[data-fgc-theme="soft"] .inc-trip summary:focus-visible{outline:2px solid #648a9e;}
+html[data-fgc-theme="soft"] .inc-trip[open] summary{border-bottom:1px solid #d7d2c9;}
+html[data-fgc-theme="soft"] .inc-tag{border-radius:7px;background:#e9e5de;color:#5f717b;}
+html[data-fgc-theme="soft"] .inc-red{color:#a62339;}
+html[data-fgc-theme="soft"] .inc-amber{color:#936016;}
+html[data-fgc-theme="soft"] .inc-green{color:#447662;}
+html[data-fgc-theme="soft"] .inc-gray{color:#6d7c86;}
+html[data-fgc-theme="soft"] .inc-tag.inc-red{background:#f5dcde;}
+html[data-fgc-theme="soft"] .inc-tag.inc-amber{background:#f9ecd4;}
+html[data-fgc-theme="soft"] .inc-tag.inc-green{background:#e8e4dd;}
+html[data-fgc-theme="soft"] .inc-route div{background:#ece9e3;border-radius:9px;}
+html[data-fgc-theme="soft"] .inc-route small{color:#70818b;}
+html[data-fgc-theme="soft"] .inc-stop{border-bottom:1px solid #d9d4cb;}
+html[data-fgc-theme="soft"] .inc-stop i{border:2px solid currentColor;border-radius:50%;background:currentColor;}
+html[data-fgc-theme="soft"] .inc-stop b{color:#2c414c;}
+html[data-fgc-theme="soft"] .inc-stop small{color:#70818b;}
+html[data-fgc-theme="soft"] .inc-gap{color:#71818c;border-bottom:1px dashed #d5d0c6;}
+html[data-fgc-theme="soft"] .inc-fresh{color:#6f7f8a;}
+html[data-fgc-theme="soft"] .inc-day-track{background:#e9e5de;border-radius:5px;}
+html[data-fgc-theme="soft"] .inc-empty{border:1px dashed #d4cfc5;border-radius:12px;color:#71818c;background:#f0eee9;}
+html[data-fgc-theme="soft"] .inc-units-note{color:#6f7f8a;}
+html[data-fgc-theme="soft"] .inc-chevron{color:#6f7f8a;}
+html[data-fgc-theme="night"] body{background:#1d262a;color:#a9c3d6;}
+html[data-fgc-theme="night"] .fgc-exit{border:1px solid #536a74;color:white;background:transparent;border-radius:8px;}
+html[data-fgc-theme="night"] .navicon{stroke:currentColor;}
+html[data-fgc-theme="night"] a{color:#abd4cd;}
+html[data-fgc-theme="night"]{--cc-bg:#1d262a;--cc-ink:#a9c3d6;--cc-muted:#c5d0d3;--cc-line:#43545e;--cc-green:#a5d9ca;}
+html[data-fgc-theme="night"] body{background:var(--cc-bg);color:var(--cc-ink);}
+html[data-fgc-theme="night"] .header,html[data-fgc-theme="night"] .fgc-header{background:radial-gradient(ellipse at 0% 0%,#284b56 0%,transparent 55%),linear-gradient(155deg,#172e3b,#101f2c 80%);color:#eaf1f4;border:0;}
+html[data-fgc-theme="night"] .header .brand h1,html[data-fgc-theme="night"] .fgc-brand{color:#f3f6f7;}
+html[data-fgc-theme="night"] .header h1 span,html[data-fgc-theme="night"] .fgc-brand span{color:var(--cc-accent);}
+html[data-fgc-theme="night"] .primary-nav .btn,html[data-fgc-theme="night"] .primary-nav a,html[data-fgc-theme="night"] .fgc-nav a{color:#b4c6cf;border:1px solid transparent!important;border-radius:10px;background:transparent;}
+html[data-fgc-theme="night"] .primary-nav .btn.active,html[data-fgc-theme="night"] .primary-nav .btn[aria-current=page],html[data-fgc-theme="night"] .fgc-nav a[aria-current=page]{background:linear-gradient(100deg,#b9da882b,#b9da880b);color:#dff0c6;border-color:#b9da8833!important;}
+html[data-fgc-theme="night"] .primary-nav .btn:hover,html[data-fgc-theme="night"] .primary-nav a:hover,html[data-fgc-theme="night"] .fgc-nav a:hover{background:#ffffff0c;color:#fff;}
+html[data-fgc-theme="night"] .navicon{stroke:currentColor;}
+html[data-fgc-theme="night"] button:focus-visible,html[data-fgc-theme="night"] a:focus-visible,html[data-fgc-theme="night"] input:focus-visible,html[data-fgc-theme="night"] select:focus-visible,html[data-fgc-theme="night"] summary:focus-visible{outline:2px solid #6fa88d;}
+html[data-fgc-theme="night"] .cc-view-title,html[data-fgc-theme="night"] .page-title{color:var(--cc-ink);}
+html[data-fgc-theme="night"] .cc-heading .cc-date{color:#c4d1d4;}
+html[data-fgc-theme="night"] .cc-distribution{border:1px solid var(--cc-line);border-radius:14px;background:#192024;color:var(--cc-ink);}
+html[data-fgc-theme="night"] .cc-dist-title span:last-child{color:var(--cc-muted);}
+html[data-fgc-theme="night"] .cc-track{background:#1d262b;border-radius:99px;}
+html[data-fgc-theme="night"] .cc-track i{border-radius:2px;}
+html[data-fgc-theme="night"] .cc-track i:first-child{border-radius:99px 2px 2px 99px;}
+html[data-fgc-theme="night"] .cc-track i:last-child{border-radius:2px 99px 99px 2px;}
+html[data-fgc-theme="night"] .cc-legend{color:#c4d1d4;}
+html[data-fgc-theme="night"] .cc-legend i{border-radius:2px;}
+@media (min-width:1100px){html[data-fgc-theme="night"] .header,html[data-fgc-theme="night"] .fgc-header{border-radius:0;}
+html[data-fgc-theme="night"] .header .brand,html[data-fgc-theme="night"] .fgc-brand{border-bottom:1px solid #ffffff17;}
+html[data-fgc-theme="night"] .primary-nav,html[data-fgc-theme="night"] .fgc-nav,html[data-fgc-theme="night"] .fgc-header .fgc-nav{background:none;border:0;}
+html[data-fgc-theme="night"] .account-menu{border-top:1px solid #ffffff18;}
+html[data-fgc-theme="night"] .account-menu summary{border:0;border-radius:8px;color:#d6e2e8;}
+html[data-fgc-theme="night"] .fgc-header .fgc-exit{background:#ffffff07!important;border:1px solid #ffffff24!important;color:#d5e0e6!important;}}
+html[data-fgc-theme="night"] .note{color:#c4d1d4;}
+html[data-fgc-theme="night"] .error{color:#dfa9a0;}
+html[data-fgc-theme="night"] .surface{background:#192024;border:1px solid #43545e;border-radius:15px;}
+html[data-fgc-theme="night"] .filterbar label{color:#c3d2d5;}
+html[data-fgc-theme="night"] .filterbar label input,html[data-fgc-theme="night"] .filterbar label select,html[data-fgc-theme="night"] button,html[data-fgc-theme="night"] .select{border:1px solid #445660;background:#192024;color:#abc3d3;border-radius:8px;}
+html[data-fgc-theme="night"] .primary{background:#234b43;color:white;border-color:#234b43;}
+html[data-fgc-theme="night"] .periods{background:#1f292e;border-radius:10px;}
+html[data-fgc-theme="night"] .periods button{background:transparent;border:0;color:#c3d2d5;}
+html[data-fgc-theme="night"] .periods button[aria-pressed=true]{background:#192024;color:#acd3cb;}
+html[data-fgc-theme="night"] .kpi{background:#192024;border:1px solid #43545e;border-radius:13px;}
+html[data-fgc-theme="night"] .kpi:before{background:var(--mark,#7495a6);}
+html[data-fgc-theme="night"] .kpi small{color:#c3d1d5;}
+html[data-fgc-theme="night"] .kpi strong{color:#a4cbdb;}
+html[data-fgc-theme="night"] .track{background:#1d262b;border-radius:8px;}
+html[data-fgc-theme="night"] .track i{border-radius:8px;background:#5a9c82;}
+html[data-fgc-theme="night"] .line-tag{color:#a8c9d7;background:#1d262b;border-radius:6px;}
+html[data-fgc-theme="night"] .chart text{fill:#c4d1d4;}
+html[data-fgc-theme="night"] .heat .axis{color:#c4d1d4;}
+html[data-fgc-theme="night"] .heat button{border:1px solid transparent;border-radius:6px;}
+html[data-fgc-theme="night"] .heat button[data-selected=true]{outline:2px solid #213e50;}
+html[data-fgc-theme="night"] .legend{color:#c5d0d3;}
+html[data-fgc-theme="night"] .legend i{border-radius:2px;}
+html[data-fgc-theme="night"] .empty{color:#c5d0d3;}
+html[data-fgc-theme="night"] .detailbox{background:#1b2328;border-radius:10px;}
+html[data-fgc-theme="night"] .rankrow{border-bottom:1px solid #41525b;}
+html[data-fgc-theme="night"] .rankrow:last-child{border:0;}
+html[data-fgc-theme="night"] .rankrow small{color:#c5d1d3;}
+html[data-fgc-theme="night"] table{border-collapse:collapse;}
+html[data-fgc-theme="night"] th,html[data-fgc-theme="night"] td{border-bottom:1px solid #41525b;}
+html[data-fgc-theme="night"] th{background:#1c2429;color:#b0c4ce;}
+html[data-fgc-theme="night"] td.late{color:#e2b39c;}
+html[data-fgc-theme="night"] td.ontime{color:#a4dac6;}
+html[data-fgc-theme="night"] .chart-note{color:#c4d1d4;}
+html[data-fgc-theme="night"] .muted{color:#c6d0d2;}
+html[data-fgc-theme="night"] .coverage-chip{color:#afc6cf;background:#1d262a;border-radius:6px;}
+@media (max-width:760px){html[data-fgc-theme="night"] .surface{border-radius:10px;}}
+@media (max-width:760px){html[data-fgc-theme="night"] #shell>.header .account-menu summary{border:0;}
+html[data-fgc-theme="night"] #shell>.header .primary-nav,html[data-fgc-theme="night"] .fgc-header .fgc-nav{background:#192d35!important;border:0!important;border-top:1px solid #41555d!important;border-radius:0!important;}
+html[data-fgc-theme="night"] #shell>.header .primary-nav .btn,html[data-fgc-theme="night"] #shell>.header .primary-nav a,html[data-fgc-theme="night"] .fgc-header .fgc-nav a{border-radius:7px;}
+html[data-fgc-theme="night"] #shell>.top{border:0;border-bottom:1px solid #43555e;border-radius:0;}
+html[data-fgc-theme="night"] #shell .mapwrap,html[data-fgc-theme="night"] #shell .list{border:0;border-radius:0;}
+html[data-fgc-theme="night"] #shell .mapmode,html[data-fgc-theme="night"] #shell[data-mapmode=scheme] .mapmode{border-radius:8px;}
+html[data-fgc-theme="night"] #shell .maptools{border-radius:8px;}
+html[data-fgc-theme="night"] #shell .maptools .btn{border-radius:6px;}
+html[data-fgc-theme="night"] #shell .stat{border-radius:7px!important;}
+html[data-fgc-theme="night"] #shell[data-view=list] .train{border-radius:9px;}
+html[data-fgc-theme="night"] body.cc-secondary .metric,html[data-fgc-theme="night"] body.cc-secondary .stat{border-radius:9px;}
+html[data-fgc-theme="night"] body.cc-secondary #trains>.panel{border-radius:10px;}}
+html[data-fgc-theme="night"] .inc-tabs{border:1px solid #43545e;border-radius:14px;background:#192024;}
+html[data-fgc-theme="night"] .inc-tabs button{border:0;background:transparent;color:#c6d0d2;border-radius:10px;}
+html[data-fgc-theme="night"] .inc-tabs button[aria-pressed=true]{background:#203946;color:#fff;}
+html[data-fgc-theme="night"] .inc-filters label{color:#c4d1d4;}
+html[data-fgc-theme="night"] .inc-trip{background:#192024;border:1px solid #43545e;border-radius:13px;}
+html[data-fgc-theme="night"] .inc-trip summary:focus-visible{outline:2px solid #648a9e;}
+html[data-fgc-theme="night"] .inc-trip[open] summary{border-bottom:1px solid #41525c;}
+html[data-fgc-theme="night"] .inc-tag{border-radius:7px;background:#1d262b;color:#c4d1d4;}
+html[data-fgc-theme="night"] .inc-red{color:#e39ca8;}
+html[data-fgc-theme="night"] .inc-amber{color:#e7c797;}
+html[data-fgc-theme="night"] .inc-green{color:#abd4c4;}
+html[data-fgc-theme="night"] .inc-gray{color:#c6d0d2;}
+html[data-fgc-theme="night"] .inc-tag.inc-red{background:#412023;}
+html[data-fgc-theme="night"] .inc-tag.inc-amber{background:#423721;}
+html[data-fgc-theme="night"] .inc-tag.inc-green{background:#1d262b;}
+html[data-fgc-theme="night"] .inc-route div{background:#1b2328;border-radius:9px;}
+html[data-fgc-theme="night"] .inc-route small{color:#c5d0d3;}
+html[data-fgc-theme="night"] .inc-stop{border-bottom:1px solid #41525b;}
+html[data-fgc-theme="night"] .inc-stop i{border:2px solid currentColor;border-radius:50%;background:currentColor;}
+html[data-fgc-theme="night"] .inc-stop b{color:#abc6d3;}
+html[data-fgc-theme="night"] .inc-stop small{color:#c5d0d3;}
+html[data-fgc-theme="night"] .inc-gap{color:#c5d0d3;border-bottom:1px dashed #42535d;}
+html[data-fgc-theme="night"] .inc-fresh{color:#c5d0d3;}
+html[data-fgc-theme="night"] .inc-day-track{background:#1d262b;border-radius:5px;}
+html[data-fgc-theme="night"] .inc-empty{border:1px dashed #43545e;border-radius:12px;color:#c5d0d3;background:#192024;}
+html[data-fgc-theme="night"] .inc-units-note{color:#c5d0d3;}
+html[data-fgc-theme="night"] .inc-chevron{color:#c5d0d3;}
+/* Selector accessible; no modifica el flux d'autenticació ni les dades. */
+.fgc-theme-picker{display:flex;align-items:center;gap:6px;min-width:0;color:#dce7ea;font-size:12px;font-weight:650}
+.fgc-theme-picker select{font:inherit;color:#e5efee;background:#243a45;border:1px solid #536a74;border-radius:8px;min-height:40px;padding:5px 7px;max-width:100%;width:auto;cursor:pointer}
+.account-pop .fgc-theme-picker{color:#405763;display:grid;gap:4px;padding:5px 6px;border-bottom:1px solid #c5d0d5;margin-bottom:3px}.account-pop .fgc-theme-picker select{width:100%;min-height:44px;background:#243a45;color:#e5efee}
+.fgc-header-tools{display:flex;gap:8px;align-items:center;flex-shrink:0;min-width:0}.fgc-header-tools .fgc-exit{margin:0!important;width:auto!important}
+@media(min-width:1100px){.fgc-header-tools{margin-top:auto;display:grid;gap:10px}.fgc-header-tools .fgc-theme-picker{display:grid;gap:5px}.fgc-header-tools .fgc-theme-picker select{width:100%}.fgc-header-tools .fgc-exit{width:100%!important}}
+@media(max-width:1099px){.fgc-header-tools{grid-column:2;grid-row:1;justify-self:end}.fgc-header-tools .fgc-theme-picker>span{display:none}.fgc-header-tools .fgc-theme-picker select{min-height:44px;max-width:112px;font-size:12px}.fgc-header-tools .fgc-exit{max-width:65px}}
+@media(max-width:360px){.fgc-header-tools{gap:4px}.fgc-header-tools .fgc-theme-picker select{max-width:88px;padding:4px 3px}.fgc-header-tools .fgc-exit{padding:4px 5px!important}}
+html[data-fgc-theme=night]{color-scheme:dark;--cc-bg:#121c22;--cc-ink:#e0e8e7;--cc-muted:#aabdc1;--cc-line:#3c5059;--cc-shadow:0 3px 14px #0003;--bg:#121c22;--panel:#1b2b33;--ink:#e0e8e7;--text:#e0e8e7;--muted:#aabdc1;--line:#3c5059;--white:#1b2b33}
+html[data-fgc-theme=night] body{background:#121c22;color:#e0e8e7}
+html[data-fgc-theme=night] .header,html[data-fgc-theme=night] .fgc-header{background:#101a21;color:#e1e9e9}
+html[data-fgc-theme=night] .account-pop .fgc-theme-picker{color:#c3d0d3;border-color:#43545e}
+html[data-fgc-theme=night] .fgc-theme-picker select{background:#1b2b33;color:#dce7e7}
+html[data-fgc-theme=night] .primary-nav .btn.active,html[data-fgc-theme=night] .fgc-nav a[aria-current=page]{color:#e2efd2!important}
+html[data-fgc-theme=night] #calendarDialog #calendarEnter{background:#c9d99a;color:#22382b}
+html[data-fgc-theme=night] #calendarDialog{color:#e5edeb}
+html[data-fgc-theme=night] #calendarDialog input{color:#e5edeb;background:#223943}
+html[data-fgc-theme=night] .occ-visual{--oc:#aabdc6;--ocbg:#31424b}
+html[data-fgc-theme=night] .occ-visual[style*="--oc:#247451"],html[data-fgc-theme=night] .occ-visual.occ-low{--oc:#93cda7!important;--ocbg:#243f32!important}
+html[data-fgc-theme=night] .occ-visual[style*="--oc:#a36a13"],html[data-fgc-theme=night] .occ-visual.occ-medium{--oc:#e6be75!important;--ocbg:#463a27!important}
+html[data-fgc-theme=night] .occ-visual[style*="--oc:#b43e3e"],html[data-fgc-theme=night] .occ-visual.occ-high{--oc:#f0a0a0!important;--ocbg:#482e32!important}
+html[data-fgc-theme=night] .occ-v-value,html[data-fgc-theme=night] .occ-v-level{color:var(--oc)}
+html[data-fgc-theme=night] .pin-content{--pin:#c9d99a;--pin-border:#899e75}
+html[data-fgc-theme=night] .pin-content .marker{background:#263b36;color:var(--pin);box-shadow:0 3px 10px #0005;border-color:var(--pin-border)}
+html[data-fgc-theme=night] .pin-content.punctual-late .marker{background:#482a30!important;color:#ff9da8!important;border-color:#f07987!important;box-shadow:0 3px 10px #0005}
+html[data-fgc-theme=night] .pin-content.punctual-late .marker small{color:#ff9da8!important}
+html[data-fgc-theme=night] .pin-content .marker small{color:inherit}
+html[data-fgc-theme=night] .pin-content[style*="--pin" ] .marker{color:#e1e8df}
+html[data-fgc-theme=night] .pin-content.punctual-unknown .marker{background:#29343a;color:#c1cbd0}
+html[data-fgc-theme=night] .pin-content.punctual-minor .marker{background:#40382a;color:#f3cf86}
+html[data-fgc-theme=night] .leaflet-referenceRaster-pane,html[data-fgc-theme=night] .leaflet-referenceCanvas-pane,html[data-fgc-theme=night] .leaflet-tile-pane{filter:invert(.88) hue-rotate(180deg) saturate(.58) brightness(.77)}
+html[data-fgc-theme=night] .leaflet-container{background:#202d34}
+html[data-fgc-theme=night] .place-name{color:#c3d0cd;text-shadow:0 1px 3px #142127,0 -1px 3px #142127}
+html[data-fgc-theme=night] .leaflet-control-attribution,html[data-fgc-theme=night] .leaflet-bar a,html[data-fgc-theme=night] .leaflet-tooltip{background:#22343d;color:#dbe7e6;border-color:#526975}
+html[data-fgc-theme=night] .leaflet-control-attribution a{color:#a7d7c6}
+html[data-fgc-theme=night] .chart text,html[data-fgc-theme=night] .pv-chart text{fill:#b5c8cb}
+html[data-fgc-theme=night] .chart [stroke="#e1e9ee"],html[data-fgc-theme=night] .chart [stroke="#e1e9ed"],html[data-fgc-theme=night] .chart [stroke="#d7e3e8"],html[data-fgc-theme=night] .chart [stroke="#e0e7e3"]{stroke:#465860}
+/* Heat map uses explicit semantic colors and legible dark text on the original light cells. */
+html[data-fgc-theme=night] .heat button[style]{color:#172a38}
+html[data-fgc-theme=soft]{color-scheme:light;--cc-bg:#dedbd1;--cc-ink:#283736;--cc-muted:#526361;--cc-line:#bdbfb3;--bg:#dedbd1;--panel:#ebe7dc;--ink:#283736;--text:#283736;--muted:#526361;--line:#bdbfb3;--white:#ebe7dc}
+html[data-fgc-theme=soft] body{background:#dedbd1;color:#283736}
+html[data-fgc-theme=soft] .leaflet-referenceRaster-pane,html[data-fgc-theme=soft] .leaflet-referenceCanvas-pane,html[data-fgc-theme=soft] .leaflet-tile-pane{filter:sepia(.14) saturate(.78) brightness(.88)}
+html[data-fgc-theme=soft] .pin-content .marker{background:#eeeadd}
+html[data-fgc-theme=soft] .leaflet-container{background:#d7d9d0}
+html[data-fgc-theme=soft] .fgc-theme-picker select{color:#e5efee;background:#243a45}
+html[data-fgc-theme=night] .leaflet-referenceraster-pane,html[data-fgc-theme=night] .leaflet-referencecanvas-pane{filter:invert(.88) hue-rotate(180deg) saturate(.58) brightness(.77)}
+html[data-fgc-theme=soft] .leaflet-referenceraster-pane,html[data-fgc-theme=soft] .leaflet-referencecanvas-pane{filter:sepia(.14) saturate(.78) brightness(.88)}
+html[data-fgc-theme=night] .occ-visual[data-level="1"]{--oc:#93cda7;--ocbg:#243f32}
+html[data-fgc-theme=night] .occ-visual[data-level="2"]{--oc:#e6be75;--ocbg:#463a27}
+html[data-fgc-theme=night] .occ-visual[data-level="3"]{--oc:#f0a0a0;--ocbg:#482e32}
+html[data-fgc-theme=night] .pin-content.punctual-on{--pin:#c9d99a;--pin-border:#899e75}
+html[data-fgc-theme=night] .pin-content.punctual-minor{--pin:#f3cf86;--pin-border:#caab71}
+html[data-fgc-theme=night] .pin-content.punctual-unknown{--pin:#c1cbd0;--pin-border:#9aa8ad}
+html[data-fgc-theme=night] .pin-content.punctual-late{--pin:#ff9da8;--pin-border:#f07987}
+html[data-fgc-theme=night] .pv-model-top b,html[data-fgc-theme=night] .pv-kpi b{color:color-mix(in srgb,var(--tone,#a9c1c9) 50%,#e0e8e7)}
+html[data-fgc-theme=night] .pv-chart-panel svg text,html[data-fgc-theme=night] #profileBody svg text{fill:#b5c8cb}
+html[data-fgc-theme=night] .pv-chart-panel svg [stroke="#d7e3e8"],html[data-fgc-theme=night] .pv-chart-panel svg [stroke="#e1e9ed"],html[data-fgc-theme=night] #profileBody svg [stroke="#e0e7e3"]{stroke:#465860}
+html[data-fgc-theme=night] .sch-scroll,html[data-fgc-theme=night] .schematic,html[data-fgc-theme=night] .shell[data-mapmode=scheme] .mapwrap{background:#121e23}
+html[data-fgc-theme=night] #schSvg rect[fill="#172a31"]{fill:#121e23}
+</style></head><body class="cc-secondary"><header class="fgc-header"><a class="fgc-brand" href="./index.html?v=718">Circulacions <span>FGC</span></a><nav class="fgc-nav" aria-label="Navegació principal"><a href="./index.html?v=718"><svg class="navicon" viewBox="0 0 24 24" aria-hidden="true"><path d='M2 5l6-3 8 3 6-3v17l-6 3-8-3-6 3zM8 2v17M16 5v17'/></svg><span>Mapa</span></a><a href="./index.html?v=718&view=list"><svg class="navicon" viewBox="0 0 24 24" aria-hidden="true"><rect x='5' y='3' width='14' height='15' rx='2'/><path d='M5 11h14M8 21l2-3m6 3-2-3M8 14h1m6 0h1'/></svg><span>Circulacions</span></a><a href="./index.html?v=718&view=itinerary"><svg class="navicon" viewBox="0 0 24 24" aria-hidden="true"><circle cx='5' cy='5' r='2'/><circle cx='19' cy='19' r='2'/><path d='M7 5h9a4 4 0 010 8H8a3 3 0 000 6h9'/></svg><span>Itineraris</span></a><a href="./previsio.html?v=718"><svg class="navicon" viewBox="0 0 24 24" aria-hidden="true"><path d='M3 3v18h18M6 15l4-5 4 3 6-7M15 6h5v5'/></svg><span>Previsió</span></a><a href="./historial.html?v=718" aria-current="page"><svg class="navicon" viewBox="0 0 24 24" aria-hidden="true"><path d='M3 3v18h18M7 16v-5m5 5V7m5 9v-9'/></svg><span>Estadístiques</span></a></nav><div class="fgc-header-tools"><label class="fgc-theme-picker"><span>Aparença</span><select class="fgc-theme-select" aria-label="Aparença de l’aplicació"><option value="original">Actual</option><option value="night">Nocturn</option><option value="soft">Suau</option></select></label><button id="logout" class="fgc-exit hidden">Sortir</button></div></header><main><div class="dash-title"><div><h1 class="page-title">Estadístiques</h1><p class="note">Anàlisi del servei · dades observades</p></div></div><section id="loginBox" class="surface"><h2>Comprovant la sessió…</h2><p class="note">Connectant amb l’accés principal.</p><a href="./index.html?v=718&amp;next=historial">Tornar a l’entrada principal</a></section><div class="inc-tabs" id="analysisTabs" aria-label="Apartat d'estadístiques" hidden><button id="overviewTab" aria-pressed="true">Visió general</button><button id="incidentsTab" aria-pressed="false">Incidències ≥5 min</button></div><section id="controls" class="surface" hidden><div class="periods" aria-label="Període"><button data-days="1" aria-pressed="true">Avui</button><button data-days="yesterday" aria-pressed="false">Ahir</button><button data-days="7" aria-pressed="false">7 dies</button><button data-days="30" aria-pressed="false">30 dies</button></div><div class="filterbar"><label>Des de<input type="date" id="from"></label><label>Fins a<input type="date" id="to"></label><label>Línia<select id="line"><option value="">Totes</option><option>L8</option><option>S3</option><option>S4</option><option>S8</option><option>S9</option><option>R5</option><option>R6</option></select></label><label>Grup<select id="group"><option value="">Tots</option><option>000_100</option><option>200_300</option><option>400_500</option></select></label><label>Circulació<input id="code" type="search" placeholder="Ex. P457"></label><label>Composició<select id="units"><option value="">Totes</option><option value="1">Simple</option><option value="2">Doble</option></select></label><button class="primary" id="load">Consultar</button></div><p class="note inc-units-note" id="incControlNote" hidden>Incidències: no s’aplica el filtre de composició, perquè el resum agrupa tota la circulació. Arxiu de 180 dies; consulta de fins a 30 jornades.</p><p id="overviewControlNote" class="note" style="margin-bottom:0">Jornada 04:00–03:59 · Històric parcial des de l’inici de captura. Mostres d’ocupació i registres no terminals: retenció configurada inicialment de 14 dies.</p></section><p id="status" class="statusline" role="status"></p><div id="results" hidden><div id="kpis" class="kpis"></div><div class="viz-grid"><section class="surface"><div class="panel-head"><div><h2>Puntualitat per línia</h2><p class="note">Arribades a destí classificables</p></div></div><div id="punctual"></div></section><section class="surface"><div class="panel-head"><div><h2>Ocupació segons l’hora</h2><p class="note">Mitjana de l’indicador comú de les mostres</p></div></div><div id="hourly" class="chart-scroll"></div></section><section class="surface wide"><div class="panel-head"><div><h2>Mapa de calor d’ocupació</h2><p class="note">Línia × franja de 2 hores · prem una casella per veure les mostres</p></div></div><div id="heat" class="heat-scroll"></div><div class="legend"><span><i style="background:#c9e6d5"></i>0–39%</span><span><i style="background:#f0d99c"></i>40–64%</span><span><i style="background:#efac80"></i>65–79%</span><span><i style="background:#b94a4b"></i>80–100%</span><span><i style="background:#e8eef2"></i>Sense dades</span></div><div id="heatDetail" class="detailbox" hidden></div></section><section class="surface"><div class="panel-head"><div><h2>Estacions amb indicador més alt</h2><p class="note">Mitjana de mostres, no volum de viatgers</p></div></div><div id="stationsRank"></div></section><section class="surface"><div class="panel-head"><div><h2>Composició simple / doble</h2><p class="note">Comparació descriptiva · no ajustada per demanda</p></div></div><div id="formationStats" class="split"></div><h2 style="font-size:15px;margin:18px 0 8px">Arribades amb retard observat</h2><div id="lateRank" class="data-list"></div></section><section class="surface wide"><div class="panel-head"><div><h2>Perfil de circulació</h2><p class="note">Mesures observades agrupades per estació i composició</p></div></div><select id="trip" class="select tripsel" aria-label="Circulació"></select><div id="tripProfile" style="margin-top:10px"></div></section><section class="surface wide"><div class="panel-head"><div><h2>Evolució per jornada</h2><p class="note">Les jornades sense mesures queden buides</p></div></div><div id="daily" class="chart-scroll"></div></section></div><details class="surface details-panel"><summary>Registres detallats i exportació</summary><div class="filterbar"><label>Tipus de registre<select id="kind"><option value="terminal">Arribades a destí</option><option value="station">Parades observades</option><option value="occupancy">Ocupació per estació</option><option value="segment">Observacions de tram</option></select></label><button id="csv">Exportar CSV</button></div><p id="coverage" class="note"></p><div class="tablewrap"><table><thead><tr id="columns"></tr></thead><tbody id="rows"></tbody></table></div></details><p class="note">Indicador comú publicat dels cotxes: no és un percentatge global de tren verificat ni una estimació de viatgers. Les hores de pas són observacions, no dades certificades. Les dades absents no equivalen a zero ni a absència de servei. Els llindars de color són orientatius.</p></div><div id="incidentResults" hidden>
 <div class="inc-title"><div><h2>Incidències del servei</h2><p class="note">Retard: 3–4 min · Incidència: ≥5 min · Arribades observades</p></div><button id="incCsv" disabled>Exportar incidències CSV</button></div>
 <div class="surface"><div class="inc-filters"><label>Estació afectada<select id="incStation"><option value="">Totes les estacions</option></select></label><label>Tipus de registre<select id="incStatus"><option value="all">Tots els casos</option><option value="confirmed">Incidència confirmada</option><option value="possible">Només possible</option><option value="destination">Incidència a destí</option><option value="recovered">Sense incidència a destí</option><option value="unknown">Arribada no observada</option></select></label></div><p class="inc-fresh" id="incFresh"></p></div>
 <div id="incKpis" class="kpis inc-kpis"></div>
@@ -128,4 +397,4 @@ for(const id of ['incStation','incStatus'])$(id).onchange=()=>{incPage=30;paintI
 $('incCsv').onclick=()=>{if(!incVisible.length||!incidentQuery)return;const keys=['service_day','itinerary_group','code','direction','start_time','line','incident_status','first_delay_station','first_incident_station','last_incident_station','confirmed_incident_stops','possible_incident_stops','max_confirmed_delay_min','max_observed_upper_min','destination_station','destination_status','destination_delay_min_low','destination_delay_min_high','observations'];const val=x=>{let s=x!=null&&typeof x==='object'?JSON.stringify(x):String(x??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};const data='\ufeff'+[keys.join(';'),...incVisible.map(r=>keys.map(k=>val(r[k])).join(';'))].join('\r\n');const u=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download='FGC-incidencies-'+incidentQuery.from+'_'+incidentQuery.to+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 
 bootSession();FGCAuth.watchAccess();window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-</script></body></html>
+</script><script id="fgc-theme-control">(function(){const key='fgc_visual_theme',valid=v=>['original','night','soft'].includes(v);function apply(v,save){if(!valid(v))v='original';if(v==='original')delete document.documentElement.dataset.fgcTheme;else document.documentElement.dataset.fgcTheme=v;document.querySelectorAll('.fgc-theme-select').forEach(e=>e.value=v);if(save)try{localStorage.setItem(key,v)}catch(e){}const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=v==='night'?'#101a21':v==='soft'?'#243a45':'#152630';}document.querySelectorAll('.fgc-theme-select').forEach(e=>e.addEventListener('change',()=>apply(e.value,true)));apply(document.documentElement.dataset.fgcTheme||'original',false);window.addEventListener('storage',e=>{if(e.key===key)apply(e.newValue||'original',false)});window.addEventListener('pageshow',()=>{try{apply(localStorage.getItem(key)||'original',false)}catch(e){}});})();</script></body></html>
