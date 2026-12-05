@@ -1829,7 +1829,7 @@ html[data-fgc-theme="night"] .special-coverage-state[data-tone="ok"]{color:#a0d4
 <div class="special-import-body">
 <label for="specialImportTitle">Nom del servei</label><input id="specialImportTitle" type="text" maxlength="160" placeholder="Ex. Nit de Nadal 2026 o reforç RCDE" autocomplete="off">
 <label for="specialImportFile">Fitxer d’itineraris (JSON)</label><input type="file" accept=".json,application/json" id="specialImportFile">
-<p class="note">Fitxer complet de la jornada amb data, servei base, codi del calendari, itineraris i document de referència. Admet serveis especials i reforços sobre serveis ordinaris futurs. Els reforços es poden desar i validar, però encara no publicar.</p>
+<p class="note">Fitxer complet de la jornada amb data, servei base, codi del calendari, itineraris i document de referència. Admet serveis especials i reforços sobre serveis ordinaris futurs. Les revisions es desen com a provisionals i només es poden publicar després de validar-les.</p>
 <div id="specialImportPreview" class="special-import-preview" hidden></div>
 <div class="special-import-actions"><button class="btn primary" type="button" id="specialImportSave" disabled>Desar com a provisional</button><button class="btn" type="button" id="specialImportClear">Netejar</button></div>
 <p id="specialImportStatus" role="status" aria-live="polite"></p>
@@ -2637,7 +2637,7 @@ function specialFuture(item){
 }
 function specialActions(item,data){
  const newer=data.some(x=>x.service_day===item.service_day&&x.revision>item.revision&&['validated','published'].includes(x.status));
- return {publish:/^[0-5]0[1-5]$/.test(item.service_code)&&specialFuture(item)&&item.calendar_ok===true&&item.status==='validated'&&!newer,
+ return {publish:/^[0-5]0[0-5]$/.test(item.service_code)&&specialFuture(item)&&item.calendar_ok===true&&item.status==='validated'&&!newer,
          cancel:specialFuture(item)&&['draft','validated'].includes(item.status),
          replaces:data.find(x=>x.service_day===item.service_day&&x.status==='published')?.revision??null};
 }
@@ -2647,7 +2647,7 @@ async function changeSpecialPublication(item,action,data){
  if(!['publish','cancel'].includes(action)||!allowed[action])return;
  const publish=action==='publish',expected=publish?'published':'cancelled';
  const label=item.title+' · '+item.service_day+' · revisió '+item.revision;
- const question=publish?'Publicar '+label+'?\nEls usuaris autoritzats podran consultar els horaris immediatament. El servei entrarà en vigor el '+item.service_day+' a les 04:00 h (hora local).'+(allowed.replaces!==null?'\nSe substituirà la revisió publicada '+allowed.replaces+'.':''):'Cancel·lar '+label+'?\nLa revisió es conservarà a l’històric, però no es podrà publicar. No es modifica el calendari.';
+ const question=publish?'Publicar '+label+'?\nEls usuaris autoritzats podran consultar els horaris immediatament. El servei entrarà en vigor el '+item.service_day+' a les 04:00 h (hora local).'+(/^[0-5]00$/.test(item.service_code)?'\nEl reforç substituirà els itineraris ordinaris només durant aquesta jornada. Les seves ocupacions no alimentaran les previsions ordinàries.':'')+(allowed.replaces!==null?'\nSe substituirà la revisió publicada '+allowed.replaces+'.':''):'Cancel·lar '+label+'?\nLa revisió es conservarà a l’històric, però no es podrà publicar. No es modifica el calendari.';
  if(!confirm(question))return;
  specialValidationBusy=true;specialValidationControls();specialValidationMessage(publish?'Publicant la revisió…':'Cancel·lant la revisió…');
  let message='';
@@ -2732,7 +2732,7 @@ async function loadSpecialAdmin(){
     b.onclick=()=>validateSpecialRevision(item);row.append(b);
    }
    if(item.status==='validated'){
-    const note=document.createElement('small');note.textContent='Validat tècnicament · No publicat'+(/^[0-5]00$/.test(item.service_code)?' · Publicació del reforç encara no habilitada':'');info.append(note);
+    const note=document.createElement('small');note.textContent='Validat tècnicament · No publicat';info.append(note);
    }
    const actions=specialActions(item,data);
    if(actions.publish||actions.cancel){
@@ -2791,7 +2791,7 @@ $('specialImportFile').addEventListener('change',async()=>{
   if(req!==specialImportEpoch||!reviewAdmin||!$('specialAdminDialog').open)return;
   specialImportPayload=parsed.payload;specialImportPreviewOnly=parsed.previewOnly;
   const p=parsed.payload;
-  $('specialImportPreview').textContent=(parsed.previewOnly?'PROVA LOCAL · NO IMPORTABLE\n':'')+'Tipus: '+(parsed.reinforcement?'Reforç sobre servei ordinari':'Servei especial amb codi propi')+'\nJornada: '+p.serviceDay+'\nServei: '+p.calendarServiceCode+' · Base: '+p.baseServiceCode+'\nItineraris: '+p.itinerary.length+' · Materials identificats com M: '+parsed.materials+'\nDocument: '+p.changes.source+'\nEstat de la nova revisió: provisional'+(parsed.reinforcement?' · Publicació encara no habilitada':'');
+  $('specialImportPreview').textContent=(parsed.previewOnly?'PROVA LOCAL · NO IMPORTABLE\n':'')+'Tipus: '+(parsed.reinforcement?'Reforç sobre servei ordinari':'Servei especial amb codi propi')+'\nJornada: '+p.serviceDay+'\nServei: '+p.calendarServiceCode+' · Base: '+p.baseServiceCode+'\nItineraris: '+p.itinerary.length+' · Materials identificats com M: '+parsed.materials+'\nDocument: '+p.changes.source+'\nEstat de la nova revisió: provisional'+(parsed.reinforcement?' · Cal validar abans de publicar':'');
   $('specialImportPreview').hidden=false;$('specialImportStatus').textContent=parsed.previewOnly?'Fitxer de prova: no es pot desar ni enviar a Supabase.':'Previsualització local. Supabase validarà el calendari i les dades abans de desar.';
  }catch(e){if(req===specialImportEpoch)$('specialImportStatus').textContent='No es pot importar: '+e.message;}
  finally{if(req===specialImportEpoch)specialImportControls();}
