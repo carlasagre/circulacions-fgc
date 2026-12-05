@@ -2555,7 +2555,15 @@ function fgcScheduleRows(data,code){
   // Només es repara el patró documentat i quan els horaris veïns coincideixen.
   const piHour=group==='400_500'&&String(t['A/D']).trim().toUpperCase()==='A'&&String(t.Linia).trim().toUpperCase()==='R6'?({P707:10,P709:11,P723:18})[id]:undefined;
   const missingPiera=Number.isInteger(piHour)&&minute(t.PI)===null&&minute(t.MQ)===piHour*60+10&&minute(t.VA)===piHour*60+23;
-  return [{...t,...(missingO801?{ME:'5:27',AB:'5:32',OL:'5:35'}:{}),...(missingPiera?{PI:piHour+':17'}:{}),Tren:id,Serveis:services.join('/'),Linia:material?'M':t.Linia}];
+  // LA51.2 p. 149 (200/300, parells): P758 complet fins a Pl. Espanya.
+  // Repara exclusivament el truncament original, sense sobreescriure cap hora existent.
+  const p758Initial={"IG":"7:20","VN":"7:22","PO":"7:27","CA":"7:33","VA":"7:36","PI":"7:43","MQ":"7:49","CP":"7:51","BE":"7:53","SE":"8:00"};
+  const p758Tail={"ME":"8:06","MC":"8:07","MV":"8:09","PL":"8:12","SA":"8:14","PA":"8:18","QC":"8:20","CR":"8:22","VH":"8:24","CL":"8:27","CG":"8:28","ML":"8:29","BO":"8:31","CO":"8:35","AL":"8:37","LH":"8:39","SP":"8:41","GO":"8:43","EU":"8:44","IC":"8:46","MG":"8:48","PE":"8:50"};
+  const missingP758=group==='200_300'&&id==='P758'&&String(t['A/D']).trim().toUpperCase()==='D'&&String(t.Linia).trim().toUpperCase()==='R6'
+    &&Object.entries(p758Initial).every(([k,v])=>minute(t[k])===minute(v))
+    &&Object.keys(p758Tail).every(k=>!String(t[k]??'').trim())
+    &&['AB','OL','AE','MO','CB','SV','VI','MA','MB'].every(k=>!String(t[k]??'').trim());
+  return [{...t,...(missingO801?{ME:'5:27',AB:'5:32',OL:'5:35'}:{}),...(missingPiera?{PI:piHour+':17'}:{}),...(missingP758?p758Tail:{}),Tren:id,Serveis:services.join('/'),Linia:material?'M':t.Linia}];
  });
 }
 
