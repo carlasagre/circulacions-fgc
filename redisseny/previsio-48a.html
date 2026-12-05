@@ -61,7 +61,7 @@ try{
  source=source.replace(a48Changes[0][0],()=>a48Changes[0][1]);
 
  source=source.replace("localStorage.removeItem(ID);","localStorage.removeItem(ID);sessionStorage.removeItem('fgc_summary_48a');");
- source=source.replace('</body>',()=>'<scr'+'ipt src="./guia-estacions.js?v=511"></scr'+'ipt></body>');
+ source=source.replace('</body>',()=>'<scr'+'ipt src="./guia-estacions.js?v=52"></scr'+'ipt></body>');
 document.open();document.write(source);document.close();
 }catch(e){fail('No s’ha pogut obrir el quadre de comandament. '+(e.message||'Error de connexió.'))}
 })();
