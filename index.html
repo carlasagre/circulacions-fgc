@@ -1817,7 +1817,7 @@ html[data-fgc-theme=soft] .fgc-header-tools .fgc-appearance-options{background:#
 <div id="specialImportPreview" class="special-import-preview" hidden></div>
 <div class="special-import-actions"><button class="btn primary" type="button" id="specialImportSave" disabled>Desar com a provisional</button><button class="btn" type="button" id="specialImportClear">Netejar</button></div>
 <p id="specialImportStatus" role="status" aria-live="polite"></p>
-</div></details><div class="cloud-toolbar"><p id="specialAdminStatus" role="status" aria-live="polite"></p><button class="btn" id="specialAdminReload" type="button">Actualitzar</button></div><div id="specialAdminRows"></div></div></dialog><dialog id="cloudDialog" class="dialog" aria-labelledby="cloudTitle"><div class="dialoghead cloud-head"><h2 id="cloudTitle">Administració del núvol</h2><button class="btn" id="cloudClose" type="button">Tancar</button></div><div class="dialogbody cloud-body"><div class="cloud-toolbar"><p id="cloudStatus" role="status" aria-live="polite"></p><button class="btn" id="cloudReload" type="button">Actualitzar</button></div><div id="cloudPanel" hidden></div><section class="cloud-section"><h3>Validació de circulacions · ús intern</h3><button class="btn" id="auditReload" type="button">Consultar identificacions recents</button><div id="auditResult" role="status" style="margin-top:10px;overflow-wrap:anywhere"></div></section></div></dialog><input type="file" accept=".json,application/json" id="file" hidden><script>
+</div></details><div class="cloud-toolbar"><p id="specialAdminStatus" role="status" aria-live="polite"></p><button class="btn" id="specialAdminReload" type="button">Actualitzar</button></div><p id="specialValidationStatus" role="status" aria-live="polite" style="white-space:pre-line" hidden></p><div id="specialAdminRows"></div></div></dialog><dialog id="cloudDialog" class="dialog" aria-labelledby="cloudTitle"><div class="dialoghead cloud-head"><h2 id="cloudTitle">Administració del núvol</h2><button class="btn" id="cloudClose" type="button">Tancar</button></div><div class="dialogbody cloud-body"><div class="cloud-toolbar"><p id="cloudStatus" role="status" aria-live="polite"></p><button class="btn" id="cloudReload" type="button">Actualitzar</button></div><div id="cloudPanel" hidden></div><section class="cloud-section"><h3>Validació de circulacions · ús intern</h3><button class="btn" id="auditReload" type="button">Consultar identificacions recents</button><div id="auditResult" role="status" style="margin-top:10px;overflow-wrap:anywhere"></div></section></div></dialog><input type="file" accept=".json,application/json" id="file" hidden><script>
 /* Shared session within this origin. Supabase remains the authority. */
 const FGCAuth=(()=>{
  const ROOT='https://pllnfrqutjvgxwhsemap.supabase.co', ID='fgc_circulacions_session_v3', KEY='fgc_cloud_public';let pending=null;
@@ -2581,7 +2581,40 @@ $('registrationToggle').onclick=()=>setRegistration(!registrationMode);
 $('calendarForm').onsubmit=async e=>{e.preventDefault();$('calendarEnter').disabled=true;$('registrationToggle').disabled=true;$('calendarMessage').textContent=registrationMode?'Enviant sol·licitud…':'Connectant…';try{const email=$('calendarEmail').value.trim(),password=$('calendarPassword').value;if(registrationMode){await FGCAuth.register(registrationKey,email,password);setRegistration(false);$('calendarMessage').textContent='Sol·licitud enviada. Confirma el correu electrònic i espera l’autorització. Rebràs un segon correu quan puguis accedir.\nSi no reps els correus, revisa també la carpeta de correu brossa.';}else{const a=await FGCAuth.signIn(registrationKey,email,password);await startApp(a)}}catch(e){showLogin(e.accessStatus?e.message:(registrationMode?'No s’ha pogut completar el registre: ':'No s’ha pogut entrar: ')+e.message)}finally{$('calendarPassword').value='';$('calendarEnter').disabled=false;$('registrationToggle').disabled=false}};
 async function adminRPC(name,body={}){if(!await useSession())throw Error('Sessió caducada.');return calendarRequest('/rest/v1/rpc/'+name,body,calendarToken)}
 async function checkAccessAdmin(){try{setReviewRole((await adminRPC('fgc_is_admin'))===true)}catch{setReviewRole(false)}}
-let specialAdminRequest=0;
+let specialAdminRequest=0,specialValidationBusy=false;
+function specialValidationControls(){
+ const busy=specialValidationBusy||specialImportBusy;
+ $('specialAdminClose').disabled=busy;
+ $('specialAdminReload').disabled=busy;
+ for(const b of $('specialAdminRows').querySelectorAll('button'))b.disabled=busy;
+ specialImportControls();
+}
+function specialValidationMessage(message){
+ const el=$('specialValidationStatus');el.textContent=message;el.hidden=!message;
+}
+async function validateSpecialRevision(item){
+ if(!reviewAdmin||!$('specialAdminDialog').open||specialValidationBusy||specialImportBusy||item.status!=='draft'||!item.calendar_ok||item.service_day<=serviceDate())return;
+ if(!confirm('Validar tècnicament '+item.title+' · '+item.service_day+' · revisió '+item.revision+'? No es publicarà ni s’activarà.'))return;
+ specialValidationBusy=true;specialValidationControls();specialValidationMessage('Validant els itineraris…');
+ let message='';
+ try{
+  if(!await useSession()||!reviewAdmin||!$('specialAdminDialog').open)throw Error('Sessió no disponible.');
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
+  let result;
+  try{
+   const response=await fetch(CAL_ROOT+'/rest/v1/rpc/fgc_admin_validate_special',{method:'POST',headers:{apikey:calendarKey,Authorization:'Bearer '+calendarToken,'Content-Type':'application/json'},body:JSON.stringify({p_day:item.service_day,p_revision:item.revision}),signal:controller.signal,cache:'no-store'});
+   const body=await response.json();
+   if(!response.ok)throw Error(typeof body?.message==='string'?body.message:'HTTP '+response.status);
+   result=body;
+  }finally{clearTimeout(timer);}
+  if(!result||result.status!=='validated'||result.valid!==true||result.service_day!==item.service_day||result.revision!==item.revision||result.total!==item.total||![result.commercial,result.material,result.other].every(x=>Number.isInteger(x)&&x>=0)||result.commercial+result.material+result.other!==result.total)throw Error('Resposta de validació inesperada.');
+  message='Revisió '+result.revision+' validada tècnicament. No publicada.\n'+result.total+' itineraris: '+result.commercial+' comercials · '+result.material+' materials buits · '+result.other+' altres.';
+ }catch(e){message='Validació no confirmada: '+(e.name==='AbortError'?'temps de resposta superat':e.message)+'. Comprova l’estat al catàleg abans de reintentar.';}
+ finally{
+  if(reviewAdmin&&$('specialAdminDialog').open){await loadSpecialAdmin();if(reviewAdmin&&$('specialAdminDialog').open)specialValidationMessage(message);}
+  specialValidationBusy=false;specialValidationControls();
+ }
+}
 const specialAdminNames={draft:'Provisional',validated:'Validat',published:'Publicat',retired:'Arxivat',cancelled:'Cancel·lat'};
 async function loadSpecialAdmin(){
  if(!reviewAdmin||!$('specialAdminDialog').open)return;
@@ -2602,17 +2635,24 @@ async function loadSpecialAdmin(){
    info.append(title,detail,count);row.append(info);
    if(item.calendar_ok&&['draft','validated','published'].includes(item.status)){
     const b=document.createElement('button');b.type='button';b.className='btn';b.textContent='Veure itineraris';
-    b.onclick=()=>{if(!reviewAdmin)return;$('specialAdminDialog').close();$('itServiceChoice').value='special';$('itSpecialDate').value=item.service_day;$('itSpecialRevision').value=String(item.revision);for(const id of ['itCode','itStation','itLine','itFrom','itTo'])$(id).value='';$('quickNote').textContent='Tota la jornada del servei seleccionat · horaris programats.';itStarted=true;setView('itinerary');itLoad(true);};row.append(b);
+    b.onclick=()=>{if(!reviewAdmin||specialValidationBusy||specialImportBusy)return;$('specialAdminDialog').close();$('itServiceChoice').value='special';$('itSpecialDate').value=item.service_day;$('itSpecialRevision').value=String(item.revision);for(const id of ['itCode','itStation','itLine','itFrom','itTo'])$(id).value='';$('quickNote').textContent='Tota la jornada del servei seleccionat · horaris programats.';itStarted=true;setView('itinerary');itLoad(true);};row.append(b);
+   }
+   if(item.calendar_ok&&item.status==='draft'&&item.service_day>serviceDate()){
+    const b=document.createElement('button');b.type='button';b.className='btn primary';b.textContent='Validar revisió';b.disabled=specialValidationBusy||specialImportBusy;
+    b.onclick=()=>validateSpecialRevision(item);row.append(b);
+   }
+   if(item.status==='validated'){
+    const note=document.createElement('small');note.textContent='Validat tècnicament · No publicat';info.append(note);
    }
    rows.append(row);
   }
  }catch(e){if(req===specialAdminRequest&&reviewAdmin&&$('specialAdminDialog').open){rows.replaceChildren();status.textContent='No s’ha pogut consultar el catàleg: '+e.message;}}
- finally{if(req===specialAdminRequest)$('specialAdminReload').disabled=false;}
+ finally{if(req===specialAdminRequest){$('specialAdminReload').disabled=specialValidationBusy||specialImportBusy;}}
 }
 $('specialAdmin').onclick=()=>{if(!reviewAdmin)return;$('specialAdmin').closest('details').open=false;$('specialAdminDialog').showModal();loadSpecialAdmin();};
-$('specialAdminClose').onclick=()=>{if(!specialImportBusy)$('specialAdminDialog').close();};
-$('specialAdminReload').onclick=loadSpecialAdmin;
-$('specialAdminDialog').addEventListener('close',()=>{specialAdminRequest++;$('specialAdminRows').replaceChildren();$('specialAdminStatus').textContent='';$('specialAdminReload').disabled=false;});
+$('specialAdminClose').onclick=()=>{if(!specialImportBusy&&!specialValidationBusy)$('specialAdminDialog').close();};
+$('specialAdminReload').onclick=()=>{if(!specialValidationBusy&&!specialImportBusy)loadSpecialAdmin();};
+$('specialAdminDialog').addEventListener('close',()=>{specialAdminRequest++;$('specialAdminRows').replaceChildren();$('specialAdminStatus').textContent='';$('specialAdminReload').disabled=false;specialValidationMessage('');});
 
 // Administrative import. Client preview only; SQL RPC is the final authority.
 let specialImportPayload=null,specialImportEpoch=0,specialImportBusy=false;
@@ -2634,7 +2674,7 @@ function parseSpecialImport(raw, today){
  return {payload,materials};
 }
 function specialImportControls(){
- const busy=specialImportBusy;
+ const busy=specialImportBusy||specialValidationBusy;
  $('specialImportTitle').disabled=busy;$('specialImportFile').disabled=busy;$('specialImportClear').disabled=busy;
  $('specialImportSave').disabled=busy||!reviewAdmin||!specialImportPayload||!$('specialImportTitle').value.trim();
 }
@@ -2643,7 +2683,7 @@ function resetSpecialImport(){
  $('specialImportTitle').value='';$('specialImportFile').value='';$('specialImportPreview').textContent='';$('specialImportPreview').hidden=true;$('specialImportStatus').textContent='';specialImportControls();
 }
 $('specialImportTitle').addEventListener('input',specialImportControls);
-$('specialImportClear').onclick=()=>{if(!specialImportBusy)resetSpecialImport()};
+$('specialImportClear').onclick=()=>{if(!specialImportBusy&&!specialValidationBusy)resetSpecialImport()};
 $('specialImportFile').addEventListener('change',async()=>{
  const req=++specialImportEpoch,f=$('specialImportFile').files[0];specialImportPayload=null;$('specialImportPreview').hidden=true;$('specialImportStatus').textContent='';specialImportControls();
  if(!f||!reviewAdmin||!$('specialAdminDialog').open)return;
@@ -2659,12 +2699,12 @@ $('specialImportFile').addEventListener('change',async()=>{
  finally{if(req===specialImportEpoch)specialImportControls();}
 });
 async function saveSpecialImport(){
- if(!reviewAdmin||!$('specialAdminDialog').open||specialImportBusy||!specialImportPayload)return;
+ if(!reviewAdmin||!$('specialAdminDialog').open||specialImportBusy||specialValidationBusy||!specialImportPayload)return;
  const title=$('specialImportTitle').value.trim(),p=specialImportPayload;
  if(!title||title.length>160)return;
  if(!confirm('Crear una nova revisió provisional de '+title+' ('+p.serviceDay+', '+p.itinerary.length+' itineraris)? No es publicarà.'))return;
  const req=specialImportEpoch;
- specialImportBusy=true;specialImportControls();$('specialImportStatus').textContent='Desant la revisió…';
+ specialImportBusy=true;specialValidationControls();$('specialImportStatus').textContent='Desant la revisió…';
  try{
   if(!await useSession()||!reviewAdmin||req!==specialImportEpoch||!$('specialAdminDialog').open)throw Error('Sessió o formulari no disponible.');
   // Read error message from the import RPC without changing existing RPC behaviour.
@@ -2681,11 +2721,11 @@ async function saveSpecialImport(){
   resetSpecialImport();$('specialImportStatus').textContent='Revisió '+result.revision+' desada com a provisional. No publicada.';
   await loadSpecialAdmin();
  }catch(e){if(req===specialImportEpoch&&reviewAdmin&&$('specialAdminDialog').open)$('specialImportStatus').textContent='Importació no confirmada: '+e.message+'. Si la connexió s’ha interromput, actualitza el catàleg abans de reintentar.';}
- finally{specialImportBusy=false;specialImportControls();}
+ finally{specialImportBusy=false;specialValidationControls();}
 }
 $('specialImportSave').onclick=saveSpecialImport;
 $('specialAdminDialog').addEventListener('close',()=>{resetSpecialImport();$('specialImportPanel').open=false;});
-$('specialAdminDialog').addEventListener('cancel',e=>{if(specialImportBusy)e.preventDefault()});
+$('specialAdminDialog').addEventListener('cancel',e=>{if(specialImportBusy||specialValidationBusy)e.preventDefault()});
 
 const accessNames={pending:'Pendent d’aprovació',approved:'Autoritzat',rejected:'Rebutjat',revoked:'Accés revocat'};
 async function loadAccess(){const status=$('accessStatus'),rows=$('accessRows');rows.replaceChildren();status.textContent='Consultant…';try{const users=await adminRPC('fgc_admin_users');if(!Array.isArray(users))throw Error('Resposta inesperada');const pending=users.filter(u=>u.status==='pending').length;status.textContent=pending+' sol·licituds pendents · '+users.length+' comptes';users.sort((a,b)=>Number(b.status==='pending')-Number(a.status==='pending'));for(const u of users){const row=document.createElement('div');row.className='access-row';const info=document.createElement('div');info.className='access-identity';const title=document.createElement('strong');title.textContent=u.email;const detail=document.createElement('small');detail.textContent=(u.admin?'Administradora':accessNames[u.status]||'Desconegut')+' · '+(u.confirmed?'Correu verificat':'Correu pendent');info.append(title,detail);row.append(info);if(!u.admin){const button=(label,action,disabled=false)=>{const b=document.createElement('button');b.type='button';b.className='btn'+(action==='approve'?' primary':'');b.textContent=label;b.disabled=disabled;b.onclick=async()=>{if(!confirm(label+' — '+u.email+'?'))return;for(const x of rows.querySelectorAll('button'))x.disabled=true;try{await adminRPC('fgc_admin_decide',{p_user:u.id,p_action:action});await loadAccess()}catch(e){await loadAccess();status.textContent='No s’ha pogut completar l’acció: '+e.message}};row.append(b)};if(u.status==='approved')button('Revocar','revoke');else{button('Acceptar','approve',!u.confirmed);if(u.status==='pending')button('Rebutjar','reject')}}rows.append(row)}}catch(e){status.textContent='No s’han pogut consultar els accessos: '+e.message}}
