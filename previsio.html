@@ -621,7 +621,11 @@ function fgcScheduleRows(data,code){
   const material=fgcContains(rules.material,id);
   // O801: la columna del llibre (pàg. 3) té marxa, el fitxer original està buit.
   const missingO801=group==='000_100'&&id==='O801'&&!['ME','AB','OL'].some(k=>String(t[k]??'').trim());
-  return [{...t,...(missingO801?{ME:'5:27',AB:'5:32',OL:'5:35'}:{}),Tren:id,Serveis:services.join('/'),Linia:material?'M':t.Linia}];
+  // LA51.2 pp. 78, 79 i 86: Piera absent del fitxer font en tres R6.
+  // Només es repara el patró documentat i quan els horaris veïns coincideixen.
+  const piHour=group==='400_500'&&String(t['A/D']).trim().toUpperCase()==='A'&&String(t.Linia).trim().toUpperCase()==='R6'?({P707:10,P709:11,P723:18})[id]:undefined;
+  const missingPiera=Number.isInteger(piHour)&&minute(t.PI)===null&&minute(t.MQ)===piHour*60+10&&minute(t.VA)===piHour*60+23;
+  return [{...t,...(missingO801?{ME:'5:27',AB:'5:32',OL:'5:35'}:{}),...(missingPiera?{PI:piHour+':17'}:{}),Tren:id,Serveis:services.join('/'),Linia:material?'M':t.Linia}];
  });
 }
 
