@@ -2529,6 +2529,8 @@ const FGC_SERVICE_RULES={
 };
 function fgcRuleGroup(code){return Object.keys(FGC_SERVICE_RULES).find(g=>g.split('_').includes(code))??null;}
 function fgcContains(list,code){return list.split(' ').includes(code);}
+// Criteri operatiu: primera xifra numèrica 8 = material buit. Conservem també les classificacions existents.
+function fgcCodeIsEmpty(code){return /^[A-Z]8[0-9]{2}$/.test(String(code??'').trim().toUpperCase());}
 function fgcScheduleRows(data,code){
  if(!Array.isArray(data))throw Error('Format d’itineraris inesperat');
  const group=fgcRuleGroup(code);if(!group)return [];
@@ -2548,7 +2550,7 @@ function fgcScheduleRows(data,code){
    services=stated.includes(first)&&stated.includes(second)?[first,second]:[];
   }
   if(!services.includes(code))return [];
-  const material=fgcContains(rules.material,id);
+  const material=fgcCodeIsEmpty(id)||fgcContains(rules.material,id);
   // O801: la columna del llibre (pàg. 3) té marxa, el fitxer original està buit.
   const missingO801=group==='000_100'&&id==='O801'&&!['ME','AB','OL'].some(k=>String(t[k]??'').trim());
   // LA51.2 pp. 78, 79 i 86: Piera absent del fitxer font en tres R6.
@@ -2776,6 +2778,8 @@ function parseSpecialImport(raw, today){
  const codes=new Set();let materials=0;
  for(const t of a){
   if(!t||typeof t.code!=='string'||!/^[A-Z][0-9]{3}$/.test(t.code)||codes.has(t.code)||t.serviceCode!==c||!['A','D'].includes(t.dir)||!Array.isArray(t.stops)||!t.stops.length||t.stops.length>60)throw Error('Circulació invàlida o duplicada: '+(t?.code||'sense codi'));
+  // Normalització de noves importacions abans de la validació al servidor.
+  if(fgcCodeIsEmpty(t.code)){t.line='M';t.fullLine='M';}
   codes.add(t.code);if(t.fullLine==='M')materials++;
  }
  // Ignore any supplied status/revision: the server assigns both, always draft.
