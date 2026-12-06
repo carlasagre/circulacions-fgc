@@ -61,7 +61,7 @@ try{
  source=source.replace(a48Changes[0][0],()=>a48Changes[0][1]);
 
  source=source.replace("localStorage.removeItem(ID);","localStorage.removeItem(ID);sessionStorage.removeItem('fgc_summary_48a');");
- source=source.replace('</body>',()=>'<scr'+'ipt src="./guia-estacions.js?v=61"></scr'+'ipt></body>');
+ source=source.replace('</body>',()=>'<scr'+'ipt src="./guia-estacions.js?v=66"></scr'+'ipt></body>');
 
 // Rutes de producció, conservant els controls de compatibilitat de la 52A.
 for(const [from,to] of [["../fgc-mobile.css", "./fgc-mobile.css"], ["../icon.png", "./icon.png"], ["index-48a.html", "index.html"], ["previsio-48a.html", "previsio.html"], ["estadistiques-48a.html", "estadistiques.html"], ["?v=48", "?v=52"]])source=source.split(from).join(to);

@@ -765,49 +765,79 @@
    html:root body #g49-dialog .g52-categories .g49-card{grid-template-columns:23px minmax(0,1fr) auto}
  }
  @media(max-width:355px){html:root body #g49-dialog .g52-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
- /* One discreet desktop launcher, with the original three controls inside. */
- .m61-launch{display:none!important}
+ `;document.head.append(style);
+})();
+
+/* 66A — Quatre eines independents, sense text; es conserven els controladors originals. */
+(()=>{
+ 'use strict';
+ const tools=document.querySelector('.fgc-header-tools'),guide=document.getElementById('g49-open'),directory=document.getElementById('d55-open'),appearance=tools?.querySelector('.fgc-appearance');
+ const account=tools?.querySelector('.account-menu'),exit=account||tools?.querySelector('.fgc-exit');
+ if(!tools||!guide||!directory||!appearance||!exit||tools.classList.contains('m66-tools'))return;
+ const svg='<svg class="m66-exit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5M10 12h11m-4-4 4 4-4 4"/></svg>';
+ if(account){
+   const summary=account.querySelector('summary'),logout=document.getElementById('sessionExit');
+   if(!summary||!logout)return;
+   summary.innerHTML=svg;
+   summary.title='Tancar sessió';summary.setAttribute('aria-label','Tancar sessió');
+   logout.textContent='Tancar sessió';
+   const adminButtons=['accessAdmin','cloudAdmin','specialAdmin'].map(id=>document.getElementById(id)).filter(Boolean);
+   const hasAdmin=()=>adminButtons.some(b=>!b.hidden&&!b.classList.contains('hidden'));
+   function syncLabel(){const admin=hasAdmin();summary.title=admin?'Tancar sessió · Administració':'Tancar sessió';summary.setAttribute('aria-label',summary.title);if(!admin)account.open=false}
+   summary.addEventListener('click',e=>{if(!hasAdmin()){e.preventDefault();account.open=false;logout.click()}});
+   const observer=new MutationObserver(syncLabel);for(const b of adminButtons)observer.observe(b,{attributes:true,attributeFilter:['hidden','class']});syncLabel();
+   document.addEventListener('click',e=>{if(account.open&&!account.contains(e.target))account.open=false});
+   account.addEventListener('keydown',e=>{if(e.key==='Escape'&&account.open){e.preventDefault();account.open=false;summary.focus()}});
+ }else{
+   exit.innerHTML=svg;exit.title='Tancar sessió';exit.setAttribute('aria-label','Tancar sessió');
+ }
+ tools.append(exit,appearance,guide,directory);
+ tools.classList.add('m66-tools');
+ const style=document.createElement('style');style.id='m66-sidebar-style';style.textContent=`
+ html:root body :is(#shell>.header,.fgc-header)>.fgc-header-tools.m66-tools{
+   --m66-size:42px;position:relative!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:4px!important;min-width:0!important;box-sizing:border-box!important
+ }
+ html:root body :is(#shell>.header,.fgc-header)>.fgc-header-tools.m66-tools>:is(.account-menu,.fgc-appearance){
+   display:block!important;position:static!important;flex:0 0 var(--m66-size)!important;width:var(--m66-size)!important;min-width:0!important;max-width:var(--m66-size)!important;margin:0!important;padding:0!important;border:0!important;align-self:center!important
+ }
+ html:root body :is(#shell>.header,.fgc-header)>.fgc-header-tools.m66-tools :is(#g49-open,#d55-open,.fgc-appearance-trigger,.account-menu>summary,.fgc-exit):not([hidden]):not(.hidden){
+   display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 var(--m66-size)!important;flex-direction:row!important;gap:0!important;width:var(--m66-size)!important;min-width:var(--m66-size)!important;max-width:var(--m66-size)!important;height:42px!important;min-height:42px!important;margin:0!important;padding:0!important;box-sizing:border-box!important;color:var(--rd-nav-text,#afc7d8)!important;background:transparent!important;border:1px solid transparent!important;border-radius:9px!important;box-shadow:none!important;cursor:pointer;font-size:0!important
+ }
+ html:root body :is(#shell>.header,.fgc-header)>.fgc-header-tools.m66-tools :is(#g49-open>span,#d55-open>.d55-label,.fgc-appearance-trigger>.fgc-appearance-label){display:none!important}
+ html:root body :is(#shell>.header,.fgc-header)>.fgc-header-tools.m66-tools :is(.account-menu>summary,.fgc-appearance-trigger)::after{content:none!important;display:none!important}
+ html:root body :is(#shell>.header,.fgc-header)>.fgc-header-tools.m66-tools .account-menu>summary::-webkit-details-marker{display:none!important}
+ html:root body :is(#shell>.header,.fgc-header)>.fgc-header-tools.m66-tools :is(#g49-open>svg,#d55-open>.d55-icon,.fgc-appearance-trigger>.theme-symbol,.m66-exit-icon){
+    width:20px!important;height:20px!important;flex:0 0 20px!important;margin:0!important
+ }
+ .m66-tools #d55-open>.d55-icon>svg{width:20px;height:20px;display:block}
+ html:root body :is(#shell>.header,.fgc-header)>.fgc-header-tools.m66-tools :is(#g49-open,#d55-open,.fgc-appearance-trigger,.account-menu>summary,.fgc-exit):is(:hover,:focus-visible,[aria-expanded=true]),
+ html:root body :is(#shell>.header,.fgc-header)>.fgc-header-tools.m66-tools .account-menu[open]>summary{
+   color:var(--rd-nav-active,#24e1d2)!important;background:#24e1d212!important;border-color:#24e1d240!important
+ }
+ html:root body :is(#shell>.header,.fgc-header)>.fgc-header-tools.m66-tools :is(#g49-open,#d55-open,.fgc-appearance-trigger,.account-menu>summary,.fgc-exit):focus-visible{outline:2px solid #24e1d2!important;outline-offset:2px}
+ html:root body :is(#shell>.header,.fgc-header)>.fgc-header-tools.m66-tools :is([hidden],.fgc-exit.hidden){display:none!important}
+ html:root body :is(#shell>.header,.fgc-header)>.fgc-header-tools.m66-tools .account-menu:not([open])>.account-pop{display:none!important}
+ html:root body :is(#shell>.header,.fgc-header)>.fgc-header-tools.m66-tools :is(.fgc-appearance-options:not([hidden]),.account-menu[open]>.account-pop){
+   position:absolute!important;left:auto!important;right:0!important;top:calc(100% + 6px)!important;bottom:auto!important;z-index:1100!important;width:190px!important;min-width:0!important;max-width:min(240px,calc(100vw - 24px))!important;margin:0!important;padding:6px!important;box-sizing:border-box!important;display:grid!important;gap:4px!important;background:#102638!important;color:#dcebf5!important;border:1px solid #38566b!important;border-radius:10px!important;box-shadow:0 8px 18px #0005!important
+ }
+ html:root body :is(#shell>.header,.fgc-header)>.fgc-header-tools.m66-tools .account-pop>button:not([hidden]){
+   display:flex!important;width:100%!important;min-height:36px!important;padding:7px 9px!important;text-align:left!important;align-items:center!important;justify-content:flex-start!important;color:#dcebf5!important;background:transparent!important;border:1px solid transparent!important;border-radius:7px!important;font:600 12px/1.3 system-ui!important
+ }
+ html:root body :is(#shell>.header,.fgc-header)>.fgc-header-tools.m66-tools .account-pop>button:not([hidden]):hover{background:#24e1d213!important;color:#24e1d2!important}
  @media(min-width:1100px){
-   html:root :is(#shell>.header,.fgc-header)>.fgc-header-tools.m61-tools{
-     flex:0 0 auto!important;margin-top:auto!important;padding:12px 0 0!important;gap:10px!important
+   html:root body :is(#shell>.header,.fgc-header)>.fgc-header-tools.m66-tools{
+     width:100%!important;max-width:100%!important;flex:0 0 auto!important;margin:auto 0 0!important;padding:12px 0 0!important;border-top:1px solid #afc7d822!important
    }
-   html:root :is(#shell>.header,.fgc-header)>.fgc-header-tools>.m61-launch{display:flex!important;flex-direction:column;gap:7px;align-items:flex-end;min-width:0;width:100%}
-   html:root :is(#shell>.header,.fgc-header) .m61-trigger{
-     flex:0 0 auto!important;width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;
-     margin:0!important;display:grid!important;place-items:center;color:var(--rd-nav-text,#afc7d8)!important;background:transparent!important;border:1px solid #afc7d829!important;border-radius:10px!important;box-shadow:none!important;cursor:pointer
+   html:root body :is(#shell>.header,.fgc-header)>.fgc-header-tools.m66-tools :is(.fgc-appearance-options:not([hidden]),.account-menu[open]>.account-pop){
+     left:0!important;right:0!important;top:auto!important;bottom:calc(100% + 4px)!important;width:100%!important;max-width:100%!important
    }
-   html:root :is(#shell>.header,.fgc-header) .m61-trigger:is(:hover,[aria-expanded=true]){color:var(--rd-nav-active,#24e1d2)!important;border-color:#24e1d255!important;background:#24e1d212!important}
-   .m61-trigger svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
-   html:root :is(#shell>.header,.fgc-header) .m61-pop{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;width:100%;padding:5px;border:1px solid #afc7d829;border-radius:10px;background:#0e2334;box-sizing:border-box}
-   html:root :is(#shell>.header,.fgc-header) .m61-pop[hidden]{display:none!important}
-   html:root :is(#shell>.header,.fgc-header) .m61-pop :is(#g49-open,#d55-open,.fgc-appearance-trigger){
-     width:100%!important;max-width:100%!important;min-width:0!important;min-height:39px!important;height:auto!important;display:flex!important;justify-content:flex-start!important;
-     align-items:center;gap:10px!important;margin:0!important;padding:7px 9px!important;
-     font:550 12px/1.3 system-ui!important;border:1px solid transparent!important;border-radius:7px!important;background:transparent!important;color:var(--rd-nav-text,#afc7d8)!important;text-align:left;box-shadow:none!important
+ }
+ @media(max-width:1099px){
+   html:root body :is(#shell>.header,.fgc-header)>.fgc-header-tools.m66-tools{
+     --m66-size:clamp(32px,10vw,42px);width:auto!important;max-width:100%!important;justify-content:flex-end!important;gap:2px!important;margin:0!important;padding:0!important;border:0!important
    }
-   html:root :is(#shell>.header,.fgc-header) .m61-pop :is(#g49-open,#d55-open,.fgc-appearance-trigger):is(:hover,:focus-visible){color:var(--rd-nav-active,#24e1d2)!important;background:#24e1d212!important}
-   html:root :is(#shell>.header,.fgc-header) .m61-pop .fgc-appearance{min-width:0;width:100%;margin:0!important;padding:0!important;border:0!important}
-   html:root :is(#shell>.header,.fgc-header) .m61-pop :is(#g49-open>svg,#d55-open>.d55-icon,.fgc-appearance-trigger>.theme-symbol){width:17px!important;height:17px!important;flex:0 0 17px!important}
-   html:root :is(#shell>.header,.fgc-header) .m61-pop .fgc-appearance-options{width:100%!important;min-width:0!important}
  }
  `;document.head.append(style);
- const tools=document.querySelector('.fgc-header-tools'),guide=document.getElementById('g49-open'),directory=document.getElementById('d55-open'),appearance=tools?.querySelector('.fgc-appearance');
- if(!tools||!guide||!directory||!appearance)return;
- const box=document.createElement('div');box.className='m61-launch';
- const btn=document.createElement('button');btn.className='m61-trigger';btn.type='button';btn.title='Guia, directori i aparença';btn.setAttribute('aria-label',btn.title);btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls','m61-pop');
- btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>';
- const pop=document.createElement('div');pop.className='m61-pop';pop.id='m61-pop';pop.hidden=true;
- box.append(btn,pop);tools.insertBefore(box,guide);
- const mq=matchMedia('(min-width:1100px)');
- function close(focus=false){pop.hidden=true;btn.setAttribute('aria-expanded','false');if(focus&&mq.matches)btn.focus()}
- function layout(){close();if(mq.matches){pop.append(guide,directory,appearance);tools.classList.add('m61-tools')}else{tools.insertBefore(guide,box);tools.insertBefore(directory,box);tools.insertBefore(appearance,box);tools.classList.remove('m61-tools')}}
- btn.onclick=()=>{pop.hidden=!pop.hidden;btn.setAttribute('aria-expanded',String(!pop.hidden))};
- guide.addEventListener('click',()=>{if(mq.matches)close()});directory.addEventListener('click',()=>{if(mq.matches)close()});
- for(const id of ['g49-dialog','d55-dialog'])document.getElementById(id)?.addEventListener('close',()=>{if(mq.matches)close(true)});
- pop.addEventListener('click',e=>{if(e.target.closest('[data-theme-choice]'))close(true)});
- document.addEventListener('click',e=>{if(mq.matches&&!pop.hidden&&!box.contains(e.target))close()});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden&&mq.matches)close(true)});
- mq.addEventListener('change',layout);layout();
 })();
 
 /* 61A — Formulari d'alta del directori (permís i persistència gestionats al servidor). */
