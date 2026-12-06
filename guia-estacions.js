@@ -864,3 +864,126 @@
  @media(max-width:380px){#d55-dialog .d61-fields{grid-template-columns:minmax(0,1fr)}#d55-dialog .d55-top .d55-sub{font-size:11px}#d55-dialog .d55-top .d61-topactions .d55-btn:not(.d61-add){padding:7px 8px!important}}
  `;document.head.append(css);
 })();
+
+/* 67A — Estadístiques: composició mòbil aïllada de la resta de l'aplicació. */
+(()=>{
+ 'use strict';
+ if(!document.body.classList.contains('cc-secondary')||!document.getElementById('analysisTabs')||!document.getElementById('incidentResults')||document.getElementById('m67-stats-style'))return;
+ document.body.classList.add('m67-stats');
+ const style=document.createElement('style');style.id='m67-stats-style';
+ style.textContent=`
+ @media(max-width:1099px){
+   html:root body.m67-stats>main{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box!important;padding:12px 14px 20px!important}
+ }
+ @media(max-width:900px){
+   html:root body.m67-stats>main{padding:10px max(10px,env(safe-area-inset-right,0px)) 16px max(10px,env(safe-area-inset-left,0px))!important}
+   /* All widths belong to the content column. Wide charts retain their own scroller. */
+   html:root body.m67-stats main :is(#results,#incidentResults,#controls,.surface,.st41-panel,.a42-card,#a42,#a48-patterns,.st41-detail,.viz-grid,.st41-board,.a42-grid,.peak-list,.inc-list,.kpis,.split,.p48-grid,.data-list){
+     min-width:0!important;max-width:100%!important;box-sizing:border-box!important
+   }
+   html:root body.m67-stats main :is(#results,#incidentResults){width:100%!important;padding:0!important;margin:10px 0 0!important}
+   html:root body.m67-stats main [hidden]{display:none!important}
+   html:root body.m67-stats .dash-title{display:block!important;margin:0 0 10px!important;min-width:0}
+   html:root body.m67-stats .dash-title .page-title{font-size:23px!important;margin:0!important}
+   html:root body.m67-stats .dash-title .note{margin:3px 0 0!important}
+   html:root body.m67-stats main :is(.note,.st41-note,.a42-muted,.a42-chip,.p48-coverage,.chart-note){overflow-wrap:anywhere}
+   html:root body.m67-stats main :is(.surface,.st41-panel,.a42-card,#a48-patterns){
+     padding:11px!important;border-radius:12px!important;box-sizing:border-box
+   }
+   html:root body.m67-stats #controls{width:100%!important;margin:0 0 8px!important}
+   html:root body.m67-stats #analysisTabs:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important;width:100%!important;max-width:100%!important;margin:0 0 10px!important;padding:4px!important;background:var(--rd-inset);border-color:var(--rd-line);box-sizing:border-box}
+   html:root body.m67-stats #analysisTabs>button{width:100%!important;min-width:0!important;min-height:44px!important;white-space:normal!important;line-height:1.2!important;padding:6px 5px!important;font-size:12px!important;text-align:center!important}
+   html:root body.m67-stats #controls .periods{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;width:100%!important;max-width:100%!important;margin:0 0 8px!important;gap:3px!important;background:var(--rd-inset)}
+   html:root body.m67-stats #controls .periods button{width:100%!important;min-width:0!important;min-height:42px!important;padding:5px 2px!important;white-space:normal!important;font-size:12px!important;line-height:1.15!important}
+   html:root body.m67-stats #controls .m53-filterbar{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important;align-items:center!important}
+   html:root body.m67-stats #controls .m53-filterbar>button{width:auto!important;min-width:0!important;max-width:100%!important;white-space:normal!important;padding:6px 9px!important}
+   html:root body.m67-stats main :is(.filterbar,.peak-controls,.inc-filters){
+     display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:end!important;min-width:0!important
+   }
+   html:root body.m67-stats main :is(.filterbar,.peak-controls,.inc-filters)>label{
+     min-width:0!important;max-width:100%!important;width:100%!important;display:grid;gap:4px;line-height:1.3;overflow-wrap:anywhere
+   }
+   html:root body.m67-stats #controls.m53-collapsed .filterbar>label{display:none!important}
+   html:root body.m67-stats main :is(.filterbar,.inc-filters) :is(select,input),html:root body.m67-stats main :is(#trip,#p48-group){
+     display:block!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;padding:7px 8px!important;min-height:44px!important;font-size:16px!important
+   }
+   html:root body.m67-stats main input[type=date]{-webkit-appearance:none;appearance:none;text-align:left}
+   html:root body.m67-stats main input[type=date]::-webkit-date-and-time-value{min-width:0;text-align:left}
+   html:root body.m67-stats main :is(.filterbar,.peak-controls)>button{grid-column:1/-1!important;width:100%!important;min-height:44px!important;margin:0!important;white-space:normal!important}
+   html:root body.m67-stats #rawPeakPanel label:has(#rawMetric){grid-column:1/-1}
+   html:root body.m67-stats #controls #load{grid-column:1/-1!important;width:100%!important}
+   html:root body.m67-stats main :is(.kpis,.split,.st41-formation){
+     display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin:8px 0!important;align-items:stretch!important
+   }
+   html:root body.m67-stats main :is(.kpi,.st41-inset){min-width:0!important;max-width:100%;padding:10px!important;overflow-wrap:anywhere}
+   html:root body.m67-stats main .kpi strong{font-size:clamp(21px,6vw,27px)!important;line-height:1.15!important;letter-spacing:-.65px!important;overflow-wrap:anywhere}
+   html:root body.m67-stats main .kpi small{font-size:11px!important;line-height:1.3!important;white-space:normal!important;overflow-wrap:anywhere}
+   html:root body.m67-stats main :is(.st41-board,.a42-grid,.viz-grid){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important;margin:8px 0!important}
+   html:root body.m67-stats main :is(.st41-board,.a42-grid,.viz-grid)>*{grid-column:1/-1!important;min-width:0!important;max-width:100%!important}
+   html:root body.m67-stats main :is(.st41-head,.panel-head,.a42-top,.inc-title,.p48-heading){display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;justify-content:space-between!important;gap:6px!important;min-width:0!important;margin-bottom:9px!important}
+   html:root body.m67-stats main :is(.st41-head,.panel-head,.a42-top,.inc-title,.p48-heading)>*{min-width:0!important;max-width:100%!important}
+   html:root body.m67-stats main :is(.st41-head,.panel-head,.inc-title,.p48-heading)>div:first-child{flex:1 1 160px}
+   html:root body.m67-stats main :is(.st41-head,.panel-head,.a42-top,.inc-title,.p48-heading) h2{font-size:16px!important;line-height:1.3!important;overflow-wrap:anywhere;margin:0!important}
+   html:root body.m67-stats main :is(.st41-action,.a42-button,#incCsv,#peakMore,#peakExport,#incMore){width:auto!important;min-width:0!important;max-width:100%!important;min-height:40px!important;margin:2px 0!important;padding:7px 9px!important;line-height:1.2!important;white-space:normal!important;text-align:center!important;font-size:12px!important}
+   html:root body.m67-stats main .st41-heatpanel .st41-head>div:nth-child(2){display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:5px!important;width:100%!important;flex:1 1 100%}
+   html:root body.m67-stats main :is(.st41-choice,#heatMetric){width:auto!important;min-width:0!important;max-width:100%!important;min-height:42px!important;padding:6px 8px!important;font-size:16px!important}
+   html:root body.m67-stats main .peak-heat-label{display:flex!important;flex-wrap:wrap!important;gap:6px!important;align-items:center!important;min-width:0!important}
+   /* Wide data stays legible, never stretches the page. */
+   html:root body.m67-stats main :is(.st41-heat-scroll,.heat-scroll,.chart-scroll,.tablewrap,.p48-scroll,#st41-chart){
+     display:block!important;min-width:0!important;max-width:100%!important;width:100%!important;overflow-x:auto!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box!important
+   }
+   html:root body.m67-stats main #st41-chart>.st41-chart{width:100%!important;min-width:640px!important;height:auto!important;min-height:0!important;max-height:none!important}
+   html:root body.m67-stats main .chart-scroll>.chart{width:100%!important;min-width:560px!important;max-height:none!important;height:auto!important}
+   html:root body.m67-stats main :is(.st41-chart,.chart) text{font-size:13px!important}
+   html:root body.m67-stats main .st41-heat{min-width:548px!important;grid-template-columns:124px repeat(12,minmax(30px,1fr))!important;gap:3px!important}
+   html:root body.m67-stats main .st41-heat .st41-station{white-space:normal!important;overflow-wrap:anywhere;line-height:1.2!important}
+   html:root body.m67-stats main .st41-heat button.st41-cell{width:100%!important;min-width:0!important;min-height:30px!important;height:30px!important;padding:0!important}
+   html:root body.m67-stats main .heat{min-width:605px!important}
+   html:root body.m67-stats main .tablewrap>table{min-width:730px!important}
+   html:root body.m67-stats main .st41-hero{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:5px!important;font-size:27px!important;max-width:100%!important}
+   html:root body.m67-stats main .st41-chip{margin-left:0!important;max-width:100%!important;white-space:normal!important}
+   html:root body.m67-stats main :is(.st41-scale,.legend,.inc-legend){display:flex!important;flex-wrap:wrap!important;gap:5px 9px!important}
+   html:root body.m67-stats main :is(.st41-row,.rankrow){display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:6px!important;align-items:center!important;min-width:0!important}
+   html:root body.m67-stats main :is(.st41-row,.rankrow)>:first-child{min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important}
+   html:root body.m67-stats main .st41-row{min-height:48px!important;padding:8px 0!important;text-align:left!important;white-space:normal!important}
+   html:root body.m67-stats main .st41-row small{overflow-wrap:anywhere!important}
+   html:root body.m67-stats main .st41-value{white-space:nowrap!important;font-size:16px!important}
+   html:root body.m67-stats main .rankrow button{width:auto!important;max-width:100%!important;white-space:normal!important}
+   html:root body.m67-stats main .a42-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:7px!important;min-width:0!important}
+   html:root body.m67-stats main .a42-row>*{min-width:0;overflow-wrap:anywhere}
+   html:root body.m67-stats main .a42-hours{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:9px 5px!important;row-gap:12px!important}
+   html:root body.m67-stats main .a42-hour{font-size:11px!important}
+   html:root body.m67-stats main .a42-column{height:57px!important}
+   html:root body.m67-stats main .a42-compare{grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
+   html:root body.m67-stats main .a42-num{font-size:26px!important}
+   html:root body.m67-stats main .p48-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+   html:root body.m67-stats main .p48-grid>.p48-kpi:last-child{grid-column:1/-1}
+   html:root body.m67-stats main .p48-kpi{min-width:0!important;padding:9px!important;overflow-wrap:anywhere}
+   html:root body.m67-stats main .p48-kpi b{font-size:22px!important;line-height:1.25!important}
+   html:root body.m67-stats main .p48-select{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px!important}
+   html:root body.m67-stats main .p48-row{min-width:390px!important;grid-template-columns:minmax(115px,1.4fr) repeat(3,minmax(76px,1fr))!important;gap:5px!important}
+   html:root body.m67-stats main .p48-row>*{min-width:0!important;overflow-wrap:anywhere}
+   html:root body.m67-stats main .st41-detail{padding:0!important;min-width:0!important;max-width:100%!important}
+   html:root body.m67-stats main .st41-detail>summary{min-height:44px!important;padding:10px 12px!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.35!important}
+   html:root body.m67-stats main .st41-detail>.viz-grid{padding:0 8px 8px!important}
+   html:root body.m67-stats main :is(.peak-trip summary,.peak-raw){display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:7px!important;padding:10px!important;min-width:0!important}
+   html:root body.m67-stats main .peak-value{font-size:19px!important}
+   html:root body.m67-stats main :is(.peak-trip summary,.peak-raw)>div{min-width:0!important;overflow-wrap:anywhere}
+   html:root body.m67-stats main .inc-route{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+   html:root body.m67-stats main .inc-route>div:last-child{grid-column:1/-1}
+   html:root body.m67-stats main .inc-stop{grid-template-columns:11px minmax(0,1fr) auto!important;gap:6px!important;min-width:0!important}
+   html:root body.m67-stats main .inc-stop>div{min-width:0!important;overflow-wrap:anywhere}
+   html:root body.m67-stats main .inc-sortbar{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:4px!important;min-width:0!important}
+   html:root body.m67-stats main .inc-sortbar select{max-width:100%!important;min-width:0!important;min-height:44px!important;font-size:16px!important}
+   html:root body.m67-stats main .inc-rank .barrow{grid-template-columns:minmax(0,1.25fr) minmax(32px,1fr) auto!important;gap:5px!important;min-width:0!important}
+   html:root body.m67-stats main .barrow>*{min-width:0!important;overflow-wrap:anywhere}
+ }
+ @media(max-width:360px){
+   html:root body.m67-stats main :is(.surface,.st41-panel,.a42-card,#a48-patterns){padding:9px!important}
+   html:root body.m67-stats main .st41-detail{padding:0!important}
+   html:root body.m67-stats main .inc-filters{grid-template-columns:minmax(0,1fr)!important}
+   html:root body.m67-stats main .st41-donut{width:72px!important;height:72px!important}
+   html:root body.m67-stats main .st41-donut>span{width:55px!important;height:55px!important;font-size:16px!important}
+ }
+ `;document.head.append(style);
+})();
