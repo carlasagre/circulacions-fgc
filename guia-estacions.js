@@ -319,19 +319,60 @@
  @media(max-width:360px){html:root #d55-open,html:root #g49-open{min-width:36px!important;width:36px!important}html:root .fgc-header-tools .fgc-appearance-trigger{min-width:36px!important;width:36px!important}html:root :is(.header,.fgc-header)>.m54-home{font-size:13px!important;gap:4px!important}html:root .m54-home .m54-home-icon{flex-basis:26px}}
  `;document.head.append(style);
  const trigger=B('',open,'');trigger.id='d55-open';trigger.title='Directori telefònic';trigger.setAttribute('aria-label','Directori telefònic');trigger.append(phoneIcon(),E('span','d55-label','Directori telefònic'));const guide=header.querySelector('#g49-open');if(guide)guide.after(trigger);else header.prepend(trigger);
- const dialog=E('dialog');dialog.id='d55-dialog';dialog.setAttribute('aria-labelledby','d55-title');const title=E('h2','','Directori telefònic');title.id='d55-title';const top=E('div','d55-top'),heading=E('div','d55-heading');heading.append(title,E('p','d55-sub','Agenda de personal · Accés restringit'));top.append(heading,B('Tancar ✕',()=>{purge();dialog.close()}));const controls=E('div','d55-search'),results=E('div','d55-results'),foot=E('div','d55-foot','Font: Agenda Telefònica FGC · Còpia de consulta. No s’actualitza automàticament.');dialog.append(top,controls,results,foot);document.body.append(dialog);
- let entries=[],req=null,seq=0,limit=40,scope='',favoriteIds=new Set(),favoritesOnly=false,search=null,alpha=null,count=null,guard=null,checking=false;
+ const dialog=E('dialog');dialog.id='d55-dialog';dialog.setAttribute('aria-labelledby','d55-title');const title=E('h2','','Directori telefònic');title.id='d55-title';const top=E('div','d55-top'),heading=E('div','d55-heading');heading.append(title,E('p','d55-sub','Agenda de personal · Accés restringit'));const headerActions=E('div','d61-topactions'),addBtn=B('+',showAdd,'d55-btn d61-add');addBtn.hidden=true;addBtn.title='Afegir contacte';addBtn.setAttribute('aria-label','Afegir contacte');headerActions.append(addBtn,B('Tancar ✕',()=>{purge();dialog.close()}));top.append(heading,headerActions);const controls=E('div','d55-search'),results=E('div','d55-results'),editorPanel=E('div','d61-editor'),foot=E('div','d55-foot','Font: Agenda Telefònica FGC · Còpia de consulta. No s’actualitza automàticament.');editorPanel.hidden=true;dialog.append(top,controls,results,editorPanel,foot);document.body.append(dialog);
+ let entries=[],req=null,seq=0,limit=40,scope='',favoriteIds=new Set(),favoritesOnly=false,search=null,alpha=null,count=null,guard=null,checking=false,addAllowed=false;
  const ROOT='https://pllnfrqutjvgxwhsemap.supabase.co';
  const normalize=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();const digits=s=>String(s??'').replace(/\D/g,'');
- const name=a=>[a.apellido1,a.apellido2].filter(Boolean).join(' ')+(a.nombre?', '+a.nombre:'');
+ const name=a=>[[a.apellido1,a.apellido2].filter(Boolean).join(' '),a.nombre].filter(Boolean).join(', ');const nameOrder=new Intl.Collator('ca',{sensitivity:'base'});
  function subject(t){try{let s=t.split('.')[1];return JSON.parse(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'='))).sub||''}catch{return ''}}
  async function auth(){if(typeof FGCAuth==='undefined')throw Error('Sessió no disponible.');const a=await FGCAuth.session();if(!a)throw Error('Inicia sessió de nou.');return a}
  async function fetchDir(a,select,signal){const r=await fetch(ROOT+'/rest/v1/fgc_phone_directory_55a?id=eq.current&select='+select,{headers:{apikey:a.key,Authorization:'Bearer '+a.access_token},signal,cache:'no-store'});if(!r.ok)throw Error(r.status===401||r.status===403?'Accés al directori no autoritzat.':'No s’ha pogut consultar el directori (HTTP '+r.status+').');return r.json()}
- function error(message){controls.replaceChildren();results.replaceChildren(E('p','d55-empty',message),B('Tornar a provar',load));entries=[]}
- function purge(){seq++;req?.abort();clearInterval(guard);guard=null;entries=[];search=alpha=count=null;controls.replaceChildren();results.replaceChildren()}
+ function error(message){resetAdd();addAllowed=false;addBtn.hidden=true;controls.replaceChildren();results.replaceChildren(E('p','d55-empty',message),B('Tornar a provar',load));entries=[]}
+ function purge(){seq++;req?.abort();clearInterval(guard);guard=null;addAllowed=false;addBtn.hidden=true;resetAdd();entries=[];search=alpha=count=null;controls.replaceChildren();results.replaceChildren()}
  async function open(){if(dialog.open)return;dialog.showModal();load()}
- async function load(){purge();req=new AbortController();const n=seq;results.append(E('p','d55-empty','Carregant el directori privat…'));try{const a=await auth(),sub=subject(a.access_token);if(!sub)throw Error('Sessió no vàlida.');if(scope!==sub){scope=sub;favoriteIds.clear()}const j=await fetchDir(a,'catalog,updated_at',req.signal);if(!dialog.open||n!==seq)return;if(!Array.isArray(j)||!j[0]?.catalog?.entries||!Array.isArray(j[0].catalog.entries))throw Error('No tens permís específic per al directori o encara no s’ha instal·lat. Contacta amb l’administració.');const c=j[0].catalog;entries=c.entries.map((a,i)=>({a,i,key:normalize([a.nombre,a.apellido1,a.apellido2,a.nomina,a.telefono_fijo,a.movil1,a.movil2,a.observaciones].join(' ')),nums:[a.nomina,a.telefono_fijo,a.movil1,a.movil2].map(digits)}));if(!entries.length)throw Error('El directori no conté registres.');foot.textContent='Font: Agenda Telefònica FGC · Còpia del '+(c.snapshot||'document facilitat')+' · Ús professional autoritzat.';favoriteIds=new Set([...favoriteIds].filter(i=>i<entries.length));favoritesOnly=false;limit=40;renderControls();render();guard=setInterval(verify,60000)}catch(e){if(dialog.open&&n===seq&&e.name!=='AbortError')error(e.message||'Error de connexió.')}}
- async function verify(){if(checking||!dialog.open||!entries.length||document.hidden)return;checking=true;const n=seq;try{const a=await auth();if(subject(a.access_token)!==scope)throw Error('Sessió canviada');const j=await fetchDir(a,'id',AbortSignal.timeout(10000));if(!Array.isArray(j)||!j.length)throw Error('Accés retirat');}catch{if(n===seq&&dialog.open){purge();error('No s’ha pogut verificar l’accés. Torna a provar.')}}finally{checking=false}}
+ async function load(){purge();req=new AbortController();const n=seq;results.append(E('p','d55-empty','Carregant el directori privat…'));try{const a=await auth(),sub=subject(a.access_token);if(!sub)throw Error('Sessió no vàlida.');if(scope!==sub){scope=sub;favoriteIds.clear()}const j=await fetchDir(a,'catalog,updated_at',req.signal);if(!dialog.open||n!==seq)return;if(!Array.isArray(j)||!j[0]?.catalog?.entries||!Array.isArray(j[0].catalog.entries))throw Error('No tens permís específic per al directori o encara no s’ha instal·lat. Contacta amb l’administració.');const c=j[0].catalog;entries=c.entries.map((a,i)=>({a,i,key:normalize([a.nombre,a.apellido1,a.apellido2,a.nomina,a.telefono_fijo,a.movil1,a.movil2,a.observaciones].join(' ')),nums:[a.nomina,a.telefono_fijo,a.movil1,a.movil2].map(digits)})).sort((a,b)=>nameOrder.compare(name(a.a),name(b.a))||a.i-b.i);if(!entries.length)throw Error('El directori no conté registres.');foot.textContent='Font: Agenda Telefònica FGC · Còpia del '+(c.snapshot||'document facilitat')+(c.manual_updates?' · Amb altes manuals.':'')+' · Ús professional autoritzat.';favoriteIds=new Set([...favoriteIds].filter(i=>i<entries.length));favoritesOnly=false;limit=40;renderControls();render();guard=setInterval(verify,60000);checkAdd(a,n,req.signal)}catch(e){if(dialog.open&&n===seq&&e.name!=='AbortError')error(e.message||'Error de connexió.')}}
+ async function verify(){if(checking||!dialog.open||!entries.length||document.hidden)return;checking=true;const n=seq;try{const a=await auth();if(subject(a.access_token)!==scope)throw Error('Sessió canviada');const j=await fetchDir(a,'id',AbortSignal.timeout(10000));if(!Array.isArray(j)||!j.length)throw Error('Accés retirat');await checkAdd(a,n,AbortSignal.timeout(10000));}catch{if(n===seq&&dialog.open){purge();error('No s’ha pogut verificar l’accés. Torna a provar.')}}finally{checking=false}}
+
+ async function rpc61(a,fn,body,signal){
+   const r=await fetch(ROOT+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:a.key,Authorization:'Bearer '+a.access_token,'Content-Type':'application/json'},body:JSON.stringify(body),signal,cache:'no-store'});
+   if(!r.ok){
+     let j;try{j=await r.json()}catch{}
+     const safe=j?.code==='23505'?'Aquest contacte ja existeix.':j?.code==='42501'||r.status===403||r.status===401?'No tens permís per afegir contactes.':j?.code==='22023'?'Revisa el nom, els camps i el format dels telèfons.':'No s’ha pogut confirmar l’alta. Torna a obrir el directori i comprova si el contacte s’ha desat abans de repetir-la.';
+     throw Error(safe)
+   }
+   return r.json()
+ }
+ async function checkAdd(a,n,signal){
+   try{const allowed=await rpc61(a,'fgc_dir61_can_add',{},signal);if(n===seq&&dialog.open){addAllowed=allowed===true;if(!addAllowed&&!editorPanel.hidden)resetAdd();addBtn.hidden=!addAllowed||!editorPanel.hidden}}catch{}
+ }
+ function resetAdd(){editorPanel.replaceChildren();editorPanel.hidden=true;controls.hidden=false;results.hidden=false}
+ function cancelAdd(){resetAdd();addBtn.hidden=!addAllowed;if(addAllowed)addBtn.focus()}
+ function showAdd(){
+   if(!addAllowed||!dialog.open||!editorPanel.hidden)return;
+   const form=E('form','d61-form'),head=E('div','d61-formhead');head.append(E('h3','','Nou contacte'),E('p','d55-sub','Indica almenys un nom o cognom i un telèfon. Els altres camps són opcionals.'));
+   const fields=E('div','d61-fields'),inputs={};
+   for(const [key,label,type,max] of [['nombre','Nom','text',100],['apellido1','Primer cognom','text',100],['apellido2','Segon cognom','text',100],['nomina','Nòmina','text',40],['telefono_fijo','Telèfon fix','tel',40],['movil1','Mòbil principal','tel',40],['movil2','Mòbil secundari','tel',40],['observaciones','Observacions','textarea',1000]]){
+     const field=E('label',type==='textarea'?'d61-wide':'');field.append(E('span','',label));const input=E(type==='textarea'?'textarea':'input');input.name=key;if(type!=='textarea')input.type=type;else input.rows=3;input.maxLength=max;input.autocomplete='off';field.append(input);fields.append(field);inputs[key]=input
+   }
+   const status=E('p','d61-status');status.setAttribute('role','status');
+   const actions=E('div','d61-formactions'),cancel=B('Cancel·lar',cancelAdd),save=B('Desar contacte',()=>{},'d55-btn d61-save');save.type='submit';actions.append(cancel,save);
+   form.append(head,fields,status,actions);editorPanel.replaceChildren(form);editorPanel.hidden=false;controls.hidden=true;results.hidden=true;addBtn.hidden=true;inputs.nombre.focus();
+   form.onsubmit=async e=>{
+     e.preventDefault();if(save.disabled||!addAllowed)return;
+     const values=Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,v.value.trim()]));
+     if(!values.nombre&&!values.apellido1&&!values.apellido2){status.textContent='Indica almenys un nom o cognom.';return}
+     const phones=[values.telefono_fijo,values.movil1,values.movil2].filter(Boolean);
+     if(!phones.length||phones.some(p=>!/[0-9]/.test(p)||!/^[0-9+() ./-]+$/.test(p))){status.textContent='Indica almenys un telèfon vàlid.';return}
+     save.disabled=true;cancel.disabled=true;status.textContent='Desant el contacte…';const n=seq;
+     try{
+       const a=await auth();if(subject(a.access_token)!==scope||n!==seq||!dialog.open)throw Error('La sessió ha canviat. Torna a obrir el directori.');
+       await rpc61(a,'fgc_dir61_add_contact',{p_contact:values},AbortSignal.timeout(20000));
+       if(n!==seq||!dialog.open)return;
+       await load();
+       if(dialog.open&&search){search.value=[values.apellido1,values.apellido2,values.nombre].filter(Boolean).join(' ');limit=40;render();results.prepend(E('p','d61-saved','Contacte afegit correctament.'))}
+     }catch(err){if(n===seq&&dialog.open){status.textContent=err.message||'No s’ha pogut desar.';save.disabled=false;cancel.disabled=false}}
+   }
+ }
  function renderControls(){controls.replaceChildren();search=E('input','d55-query');search.type='search';search.placeholder='Nom, nòmina o telèfon';search.setAttribute('aria-label','Cerca al directori');search.autocomplete='off';search.spellcheck=false;const row=E('div','d55-searchrow'),box=E('div','d55-searchbox'),si=E('span','d55-icon');si.setAttribute('aria-hidden','true');si.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.4"/><path d="m16 16 4.5 4.5"/></svg>';box.append(si,search);row.append(box,B('Netejar',()=>{search.value='';alpha.value='all';favoritesOnly=false;fav.setAttribute('aria-pressed','false');limit=40;render();results.scrollTop=0;search.focus()}));alpha=E('select');alpha.setAttribute('aria-label','Filtrar per inicial del primer cognom');for(const v of ['all',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']){const o=E('option','',v==='all'?'Totes les lletres':v);o.value=v;alpha.append(o)}const fav=B('☆ Favorits',()=>{favoritesOnly=!favoritesOnly;fav.setAttribute('aria-pressed',String(favoritesOnly));limit=40;render();results.scrollTop=0});fav.setAttribute('aria-pressed','false');count=E('span','d55-count');count.setAttribute('aria-live','polite');const tools=E('div','d55-tools');tools.append(alpha,fav,count);controls.append(row,tools);search.oninput=alpha.onchange=()=>{limit=40;render();results.scrollTop=0}}
  function match(e,q){if(alpha.value!=='all'&&!normalize(e.a.apellido1).startsWith(alpha.value.toLowerCase()))return false;if(favoritesOnly&&!favoriteIds.has(e.i))return false;if(!q)return true;if(/^\d[\d\s.\-()+]*$/.test(q)){const d=digits(q);return !!d&&e.nums.some(n=>n.includes(d))}return q.split(/\s+/).every(t=>e.key.includes(t))}
  function render(){if(!search||!count)return;const q=normalize(search.value),list=entries.filter(e=>match(e,q));count.textContent=list.length.toLocaleString('ca-ES')+' / '+entries.length.toLocaleString('ca-ES');results.replaceChildren();if(!list.length){results.append(E('p','d55-empty','No s’han trobat contactes.'));return}for(const e of list.slice(0,limit))results.append(card(e));if(list.length>limit)results.append(B('Mostra’n '+Math.min(40,list.length-limit)+' més',()=>{const y=results.scrollTop;limit+=40;render();results.scrollTop=y}));}
@@ -679,4 +720,117 @@
  const mq=matchMedia('(max-width:900px)');mq.addEventListener('change',()=>{if(!mq.matches&&dd.open)dd.close()});
  new MutationObserver(()=>{if(shell.dataset.view!=='itinerary'){if(dd.open)dd.close();if(stationDialog.open)stationDialog.close()}sync()}).observe(shell,{attributes:true,attributeFilter:['data-view']});
  sync();
+})();
+
+/* 61A — Eines agrupades al peu del menú i guia amb amplades aïllades del CSS general. */
+(()=>{
+ 'use strict';
+ const style=document.createElement('style');style.textContent=`
+ /* The modal's controls must not inherit the page-wide button width. */
+ html:root body #g49-dialog{min-width:0!important;overflow:hidden!important}
+ html:root body #g49-dialog[open]{display:flex!important;flex-direction:column!important}
+ #g49-dialog .g49-top{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center;gap:12px;flex:none}
+ #g49-dialog .g49-top>div{min-width:0}
+ #g49-dialog .g49-top h2{font-size:22px;line-height:1.2;overflow-wrap:break-word}
+ #g49-dialog .g49-content{display:grid!important;grid-template-columns:minmax(0,1fr);align-content:start;min-height:0;min-width:0;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;flex:1 1 auto!important}
+ #g49-dialog .g49-content>*{min-width:0;max-width:100%;box-sizing:border-box}
+ #g49-dialog .g49-foot{flex:none;line-height:1.35}
+ html:root body #g49-dialog :is(button.g49-btn,a.g49-btn){width:auto!important;min-width:0!important;max-width:100%!important;flex:0 0 auto!important;margin:0!important;padding:7px 11px!important;min-height:38px!important;display:inline-flex!important;align-items:center;justify-content:center;gap:6px;font:650 12px/1.25 system-ui,-apple-system,sans-serif!important;white-space:normal!important;overflow-wrap:break-word}
+ html:root body #g49-dialog .g49-top>button.g49-btn{width:auto!important;white-space:nowrap!important;min-height:40px!important}
+ #g49-dialog .g49-content>.g49-btn,#g49-dialog .g49-panel>.g49-btn{justify-self:start}
+ #g49-dialog .g49-actions{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:6px!important;min-width:0}
+ html:root body #g49-dialog .g52-shortcuts{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,126px),1fr));gap:6px!important;align-items:stretch}
+ html:root body #g49-dialog .g52-shortcuts>.g49-btn{width:100%!important;min-height:38px!important;padding:7px 6px!important;text-align:center;font-size:12px!important}
+ html:root body #g49-dialog :is(input,textarea){box-sizing:border-box;min-width:0!important;max-width:100%!important;width:100%!important;margin:0!important}
+ html:root body #g49-dialog .g49-content>input{min-height:46px!important;display:block!important;padding:10px 13px!important;font-size:16px!important}
+ #g49-dialog .g49-content>input::placeholder{color:var(--gm);opacity:.85}
+ #g49-dialog .g49-list:empty{display:none!important}
+ html:root body #g49-dialog .g49-list{grid-template-columns:minmax(0,1fr)}
+ html:root body #g49-dialog .g49-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;text-align:left;gap:9px}
+ #g49-dialog .g49-row>div{min-width:0;overflow-wrap:break-word}
+ #g49-dialog .g49-row>span{white-space:nowrap}
+ html:root body #g49-dialog .g49-card{width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;text-align:left!important}
+ html:root body #g49-dialog .g52-categories .g49-card{grid-template-columns:27px minmax(0,1fr) auto;min-height:48px!important}
+ #g49-dialog .g52-categories strong{overflow-wrap:break-word;word-break:normal}
+ html:root body #g49-dialog .g51-form{grid-template-columns:minmax(0,1fr) auto!important}
+ html:root body #g49-dialog .g51-submit{width:auto!important;min-width:0!important;max-width:100%!important;white-space:nowrap}
+ #g49-dialog .g50-form .g49-btn{justify-self:start}
+ #g49-dialog .g49-linktarget{max-width:100%;overflow-wrap:anywhere}
+ html:root body #g49-dialog [hidden],html:root body #g49-dialog :is(button.g49-btn,a.g49-btn)[hidden]{display:none!important}
+ @media(max-width:760px){
+   #g49-dialog .g49-top{gap:8px}
+   #g49-dialog .g49-top h2{font-size:19px}
+   html:root body #g49-dialog .g52-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))}
+   html:root body #g49-dialog .g52-shortcuts>.g49-btn{min-height:40px!important;font-size:11px!important}
+   html:root body #g49-dialog .g52-categories .g49-card{grid-template-columns:23px minmax(0,1fr) auto}
+ }
+ @media(max-width:355px){html:root body #g49-dialog .g52-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ /* One discreet desktop launcher, with the original three controls inside. */
+ .m61-launch{display:none!important}
+ @media(min-width:1100px){
+   html:root :is(#shell>.header,.fgc-header)>.fgc-header-tools.m61-tools{
+     flex:0 0 auto!important;margin-top:auto!important;padding:12px 0 0!important;gap:10px!important
+   }
+   html:root :is(#shell>.header,.fgc-header)>.fgc-header-tools>.m61-launch{display:flex!important;flex-direction:column;gap:7px;align-items:flex-end;min-width:0;width:100%}
+   html:root :is(#shell>.header,.fgc-header) .m61-trigger{
+     flex:0 0 auto!important;width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;
+     margin:0!important;display:grid!important;place-items:center;color:var(--rd-nav-text,#afc7d8)!important;background:transparent!important;border:1px solid #afc7d829!important;border-radius:10px!important;box-shadow:none!important;cursor:pointer
+   }
+   html:root :is(#shell>.header,.fgc-header) .m61-trigger:is(:hover,[aria-expanded=true]){color:var(--rd-nav-active,#24e1d2)!important;border-color:#24e1d255!important;background:#24e1d212!important}
+   .m61-trigger svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+   html:root :is(#shell>.header,.fgc-header) .m61-pop{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;width:100%;padding:5px;border:1px solid #afc7d829;border-radius:10px;background:#0e2334;box-sizing:border-box}
+   html:root :is(#shell>.header,.fgc-header) .m61-pop[hidden]{display:none!important}
+   html:root :is(#shell>.header,.fgc-header) .m61-pop :is(#g49-open,#d55-open,.fgc-appearance-trigger){
+     width:100%!important;max-width:100%!important;min-width:0!important;min-height:39px!important;height:auto!important;display:flex!important;justify-content:flex-start!important;
+     align-items:center;gap:10px!important;margin:0!important;padding:7px 9px!important;
+     font:550 12px/1.3 system-ui!important;border:1px solid transparent!important;border-radius:7px!important;background:transparent!important;color:var(--rd-nav-text,#afc7d8)!important;text-align:left;box-shadow:none!important
+   }
+   html:root :is(#shell>.header,.fgc-header) .m61-pop :is(#g49-open,#d55-open,.fgc-appearance-trigger):is(:hover,:focus-visible){color:var(--rd-nav-active,#24e1d2)!important;background:#24e1d212!important}
+   html:root :is(#shell>.header,.fgc-header) .m61-pop .fgc-appearance{min-width:0;width:100%;margin:0!important;padding:0!important;border:0!important}
+   html:root :is(#shell>.header,.fgc-header) .m61-pop :is(#g49-open>svg,#d55-open>.d55-icon,.fgc-appearance-trigger>.theme-symbol){width:17px!important;height:17px!important;flex:0 0 17px!important}
+   html:root :is(#shell>.header,.fgc-header) .m61-pop .fgc-appearance-options{width:100%!important;min-width:0!important}
+ }
+ `;document.head.append(style);
+ const tools=document.querySelector('.fgc-header-tools'),guide=document.getElementById('g49-open'),directory=document.getElementById('d55-open'),appearance=tools?.querySelector('.fgc-appearance');
+ if(!tools||!guide||!directory||!appearance)return;
+ const box=document.createElement('div');box.className='m61-launch';
+ const btn=document.createElement('button');btn.className='m61-trigger';btn.type='button';btn.title='Guia, directori i aparença';btn.setAttribute('aria-label',btn.title);btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls','m61-pop');
+ btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>';
+ const pop=document.createElement('div');pop.className='m61-pop';pop.id='m61-pop';pop.hidden=true;
+ box.append(btn,pop);tools.insertBefore(box,guide);
+ const mq=matchMedia('(min-width:1100px)');
+ function close(focus=false){pop.hidden=true;btn.setAttribute('aria-expanded','false');if(focus&&mq.matches)btn.focus()}
+ function layout(){close();if(mq.matches){pop.append(guide,directory,appearance);tools.classList.add('m61-tools')}else{tools.insertBefore(guide,box);tools.insertBefore(directory,box);tools.insertBefore(appearance,box);tools.classList.remove('m61-tools')}}
+ btn.onclick=()=>{pop.hidden=!pop.hidden;btn.setAttribute('aria-expanded',String(!pop.hidden))};
+ guide.addEventListener('click',()=>{if(mq.matches)close()});directory.addEventListener('click',()=>{if(mq.matches)close()});
+ for(const id of ['g49-dialog','d55-dialog'])document.getElementById(id)?.addEventListener('close',()=>{if(mq.matches)close(true)});
+ pop.addEventListener('click',e=>{if(e.target.closest('[data-theme-choice]'))close(true)});
+ document.addEventListener('click',e=>{if(mq.matches&&!pop.hidden&&!box.contains(e.target))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden&&mq.matches)close(true)});
+ mq.addEventListener('change',layout);layout();
+})();
+
+/* 61A — Formulari d'alta del directori (permís i persistència gestionats al servidor). */
+(()=>{
+ const css=document.createElement('style');css.textContent=`
+ #d55-dialog .d61-topactions{display:flex;align-items:center;gap:6px;flex:none}
+ html:root body #d55-dialog button.d61-add{width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:40px!important;padding:0!important;font-size:23px!important;font-weight:500!important;line-height:1!important}
+ #d55-dialog .d61-editor{padding:16px 20px;overflow:auto;min-height:0;flex:1 1 auto;overscroll-behavior:contain}
+ #d55-dialog .d61-editor[hidden],html:root body #d55-dialog button.d61-add[hidden]{display:none!important}
+ #d55-dialog .d61-form{display:grid;gap:14px;min-width:0}
+ #d55-dialog .d61-formhead{display:grid;gap:5px}
+ #d55-dialog .d61-formhead h3{font-size:18px}
+ #d55-dialog .d61-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #d55-dialog .d61-fields label{display:grid;gap:4px;color:var(--dm);font:550 12px/1.3 system-ui;min-width:0}
+ #d55-dialog .d61-wide{grid-column:1/-1}
+ html:root body #d55-dialog .d61-fields :is(input,textarea){display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:44px!important;margin:0!important;padding:10px!important;background:var(--dp);color:var(--di);border:1px solid var(--dl);border-radius:9px;font:16px/1.3 system-ui;box-sizing:border-box}
+ #d55-dialog .d61-fields textarea{resize:vertical}
+ #d55-dialog .d61-formactions{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+ #d55-dialog .d61-status,#d55-dialog .d61-saved{font-size:13px;color:var(--da);min-height:0;overflow-wrap:anywhere}
+ #d55-dialog .d61-saved{padding:10px;border:1px solid var(--dl);background:var(--ds);border-radius:8px}
+ html:root body #d55-dialog button.d61-save{background:var(--ds);border-color:var(--da)}
+ #d55-dialog button:disabled{opacity:.55;cursor:wait}
+ @media(max-width:760px){#d55-dialog .d61-editor{padding:12px}#d55-dialog .d61-topactions{gap:4px}html:root body #d55-dialog button.d61-add{width:38px!important;min-width:38px!important;max-width:38px!important}}
+ @media(max-width:380px){#d55-dialog .d61-fields{grid-template-columns:minmax(0,1fr)}#d55-dialog .d55-top .d55-sub{font-size:11px}#d55-dialog .d55-top .d61-topactions .d55-btn:not(.d61-add){padding:7px 8px!important}}
+ `;document.head.append(css);
 })();
