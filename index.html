@@ -31,9 +31,10 @@ try{
  [listMarker,markup+listMarker],
  ['<nav class="primary-nav" aria-label="Navegació principal">','<nav class="primary-nav" aria-label="Navegació principal">'+a45Nav],
  ['<main class="main">',a45Markup+'<main class="main">'],
+ ["if(innerWidth<=760)el.scrollIntoView({block:'start',behavior:'smooth'})","if(innerWidth<=900){const d=document.getElementById('i60-detail-dialog');if(d)d.dispatchEvent(new Event('i60-open'));else if(innerWidth<=760)el.scrollIntoView({block:'start',behavior:'smooth'})}"],
  ['function setView(v){','function setView(v){$("a45-dashboard").hidden=v!=="dashboard";if(v==="dashboard")try{a45Render()}catch(e){console.error("Quadre de comandament",e);}'],
- ["({map:'Mapa de circulacions',list:'Circulacions',itinerary:'Itineraris'})","({dashboard:'Quadre de comandament',map:'Mapa de circulacions',list:'Circulacions',itinerary:'Itineraris'})"],
- ['appStarted=true;checkAccessAdmin();initMap();fitMap();render();','appStarted=true;checkAccessAdmin();initMap();fitMap();render();if(!new URLSearchParams(location.search).get("view")||new URLSearchParams(location.search).get("view")==="dashboard")setView("dashboard");'],
+ ["({map:'Mapa de circulacions',list:'Circulacions',itinerary:'Itineraris'})","({dashboard:'Resum operatiu',map:'Mapa de circulacions',list:'Circulacions',itinerary:'Itineraris'})"],
+ ['appStarted=true;checkAccessAdmin();initMap();fitMap();render();','appStarted=true;checkAccessAdmin();initMap();fitMap();render();if(new URLSearchParams(location.search).get("view")==="dashboard")setView("dashboard");'],
  ["$('dot').className='dot '+kind}","$('dot').className='dot '+kind;try{a45Status()}catch(e){}}"],
 
  [renderMarker,payload+'\n'+renderMarker],
@@ -61,7 +62,7 @@ try{
  const a48pairs=[["for(const d of [trunk,upper,lower])out+=`\u003cpath class=\"sch-rail\" d=\"${d}\" fill=\"none\" stroke=\"#a9b5a2\" stroke-width=\"12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>`;", "for(const d of [trunk,upper,lower])out+=`\u003cpath class=\"sch-rail-halo\" d=\"${d}\" fill=\"none\" stroke=\"#16e3d3\" stroke-width=\"19\" opacity=\".12\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003cpath class=\"sch-rail-halo\" d=\"${d}\" fill=\"none\" stroke=\"#16e3d3\" stroke-width=\"12\" opacity=\".24\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\u003cpath class=\"sch-rail\" d=\"${d}\" fill=\"none\" stroke=\"#29e6d3\" stroke-width=\"6.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>`;"], ["\u003crect width=\"${SCH_W}\" height=\"${SCH_H}\" fill=\"#172a31\"/>", "\u003crect width=\"${SCH_W}\" height=\"${SCH_H}\" fill=\"#0b1c2a\"/>"], ["r=\".65\" fill=\"#b7c1af\" opacity=\".11\"", "r=\".7\" fill=\"#6eabbf\" opacity=\".16\""], ["fill=\"#d5d9c9\" font-size=\"13\"", "fill=\"#8cddd9\" font-size=\"13\""], ["fill=\"#b0beb5\" font-size=\"12\"", "fill=\"#a7c7d7\" font-size=\"12\""]];
  for(const [oldValue,newValue] of a48pairs){if(!a48scheme.includes(oldValue))throw Error('Estil de l’esquema no compatible.');a48scheme=a48scheme.split(oldValue).join(newValue);}
  source=source.slice(0,a48start)+a48scheme+source.slice(a48end);
- source=source.replace('</body>',()=>'<scr'+'ipt src="./guia-estacions.js?v=56"></scr'+'ipt></body>');
+ source=source.replace('</body>',()=>'<scr'+'ipt src="./guia-estacions.js?v=60"></scr'+'ipt></body>');
 
 // Rutes de producció, conservant els controls de compatibilitat de la 52A.
 for(const [from,to] of [["../fgc-mobile.css", "./fgc-mobile.css"], ["../icon.png", "./icon.png"], ["index-48a.html", "index.html"], ["previsio-48a.html", "previsio.html"], ["estadistiques-48a.html", "estadistiques.html"], ["?v=48", "?v=52"]])source=source.split(from).join(to);

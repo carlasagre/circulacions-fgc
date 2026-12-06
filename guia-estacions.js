@@ -227,17 +227,18 @@
 
  // Reuse the existing Inici action; do not duplicate routing or session checks.
  const originalHome=qa('button,a',nav).find(n=>n.dataset.view==='dashboard'||q('span',n)?.textContent.trim()==='Inici');
+ const mapHome=qa('button,a',nav).find(n=>n.dataset.view==='map'||q('span',n)?.textContent.trim()==='Mapa');
  const header=nav.parentElement,brand=header&&q(':scope > .brand,:scope > .fgc-brand',header);
- if(originalHome&&brand){
-  const link=originalHome.tagName==='A';
-  const h=link?E('a','m54-home'):button('',()=>originalHome.click(),'m54-home');
-  if(link)h.href=originalHome.href;
-  h.setAttribute('aria-label','Inici · Circulacions FGC');h.title='Tornar a Inici';
+ if(originalHome&&brand&&mapHome){
+  const link=mapHome.tagName==='A';
+  const h=link?E('a','m54-home'):button('',()=>mapHome.click(),'m54-home');
+  if(link)h.href=mapHome.href;
+  h.setAttribute('aria-label','Mapa · Circulacions FGC');h.title='Tornar al mapa';
   const i=E('span','m54-home-icon');i.setAttribute('aria-hidden','true');i.innerHTML='<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
   h.append(i,E('span','m54-home-name','Circulacions FGC'));brand.before(h);
   brand.classList.add('m54-original-brand');originalHome.classList.add('m54-original-home');nav.classList.add('m54-nav');
-  const sync=()=>{if(originalHome.getAttribute('aria-current')==='page'||originalHome.classList.contains('active'))h.setAttribute('aria-current','page');else h.removeAttribute('aria-current')};
-  new MutationObserver(sync).observe(originalHome,{attributes:true,attributeFilter:['aria-current','class']});sync();
+  const sync=()=>{if(mapHome.getAttribute('aria-current')==='page'||mapHome.classList.contains('active'))h.setAttribute('aria-current','page');else h.removeAttribute('aria-current')};
+  new MutationObserver(sync).observe(mapHome,{attributes:true,attributeFilter:['aria-current','class']});sync();
   // Use the available width for complete names when possible.
   const itinerary=qa('button,a',nav).find(n=>q('span',n)?.textContent.trim()==='Itineraris');if(itinerary)q('span',itinerary).dataset.m53Short='Itineraris';
  }
@@ -248,7 +249,7 @@
  const selected=id=>{const n=document.getElementById(id);return n?.selectedOptions?.[0]?.textContent?.trim()||val(id)};
  function disclosure(panel,anchor,summaryFn){if(!panel||!anchor)return;const bar=E('div','m53-only m53-filterbar');const summary=E('span','m53-summary');let expanded=false;const b=button('Filtres +',()=>{expanded=!expanded;paint()});bar.append(summary,b);anchor.before(bar);function paint(){panel.classList.toggle('m53-collapsed',!expanded);b.textContent=expanded?'Plegar filtres':'Filtres +';b.setAttribute('aria-expanded',String(expanded));summary.textContent=summaryFn()||'Tots els filtres'}panel.addEventListener('change',paint);panel.addEventListener('input',paint);panel.addEventListener('click',()=>requestAnimationFrame(paint));mobile.addEventListener('change',paint);paint()}
  const stats=q('#controls'),bar=stats&&q('.filterbar',stats);if(stats&&bar){disclosure(stats,bar,()=>[val('from')&&val('to')?val('from').split('-').reverse().join('/')+' – '+val('to').split('-').reverse().join('/'):'',val('line')&&selected('line'),val('group')&&selected('group'),val('code'),val('units')&&q('#incidentsTab')?.getAttribute('aria-pressed')!=='true'&&selected('units')].filter(Boolean).join(' · '))}
- const it=q('.itinerary-filters');if(it){const anchor=q('label:has(#itLine)',it);disclosure(it,anchor,()=>[val('itLine')&&selected('itLine'),val('itFrom')&&val('itTo')?val('itFrom')+'–'+val('itTo'):''].filter(Boolean).join(' · ')||'Línia i franja horària');const bar=q('.m53-filterbar',it);if(bar)bar.style.gridColumn='1/-1'}
+ // Itineraris utilitza el cercador compacte compartit de la secció final.
  // Section index uses actual visible panels; no cloned controls or records.
  if(!document.body.classList.contains('cc-secondary'))return;
  const forecast=!!q('#pvScheduleControls');
@@ -336,4 +337,346 @@
  function render(){if(!search||!count)return;const q=normalize(search.value),list=entries.filter(e=>match(e,q));count.textContent=list.length.toLocaleString('ca-ES')+' / '+entries.length.toLocaleString('ca-ES');results.replaceChildren();if(!list.length){results.append(E('p','d55-empty','No s’han trobat contactes.'));return}for(const e of list.slice(0,limit))results.append(card(e));if(list.length>limit)results.append(B('Mostra’n '+Math.min(40,list.length-limit)+' més',()=>{const y=results.scrollTop;limit+=40;render();results.scrollTop=y}));}
  function card(e){const a=e.a,root=E('article','d55-card'),h=E('div','d55-cardhead'),t=E('div','d55-person');t.append(E('h3','',name(a)||'Sense nom'),E('p','d55-id',a.nomina?'Nòmina '+a.nomina:'Nòmina no indicada'));const fav=B(favoriteIds.has(e.i)?'★':'☆',()=>{if(favoriteIds.has(e.i))favoriteIds.delete(e.i);else favoriteIds.add(e.i);render()},'d55-btn d55-fav');fav.setAttribute('aria-label',favoriteIds.has(e.i)?'Treure dels favorits':'Marcar com a favorit');fav.setAttribute('aria-pressed',String(favoriteIds.has(e.i)));h.append(t,fav);root.append(h);const nums=E('div','d55-numbers');for(const [label,value] of [['Fix',a.telefono_fijo],['Mòbil principal',a.movil1],['Mòbil secundari',a.movil2]]){if(!value)continue;const d=digits(value),n=E(d?'a':'div','d55-call'),txt=E('span');txt.append(E('small','',label),E('b','',value));if(d){n.href='tel:'+d;n.setAttribute('aria-label','Trucar · '+label+' · '+value)}n.append(txt,phoneIcon());nums.append(n)}if(nums.children.length)root.append(nums);else root.append(E('p','d55-sub','Sense telèfon indicat'));if(a.observaciones)root.append(E('p','d55-obs',a.observaciones));return root}
  dialog.addEventListener('close',()=>{purge();trigger.focus()});window.addEventListener('storage',e=>{if(e.key==='fgc_circulacions_session_v3'){scope='';favoriteIds.clear();if(dialog.open)dialog.close()}});document.addEventListener('visibilitychange',()=>{if(!document.hidden)verify()});
+})();
+
+/* 57A — Menú lateral d'escriptori: només presentació, amb els controls originals. */
+(()=>{
+ 'use strict';
+ const header=document.querySelector('#shell>.header, .fgc-header');
+ if(!header||document.getElementById('m57-sidebar-style'))return;
+ const style=document.createElement('style');style.id='m57-sidebar-style';
+ style.textContent=`
+ @media(min-width:1100px){
+   /* One shared width, also consumed by #shell and the secondary page's main. */
+   html:root{--cc-rail:clamp(232px,18vw,260px)!important}
+   html:root :is(#shell>.header,body.cc-secondary>.fgc-header,.fgc-header){
+     width:var(--cc-rail)!important;min-width:0!important;max-width:none!important;
+     padding:22px 15px 16px!important;gap:0!important;box-sizing:border-box;
+     height:100vh;height:100dvh;overflow-y:auto!important;overflow-x:hidden!important;
+     overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#345066 transparent
+   }
+   html:root :is(#shell>.header,body.cc-secondary>.fgc-header) > :is(.brand,.fgc-brand){
+     padding:3px 12px 20px!important;flex:0 0 auto;min-width:0;
+     margin:0!important;border-bottom:1px solid #afc7d822
+   }
+   html:root :is(#shell>.header .brand h1,.fgc-header .fgc-brand){
+     margin:0!important;font-size:23px!important;line-height:1.12!important;letter-spacing:-.6px!important
+   }
+   html:root :is(#shell>.header .brand h1 span,.fgc-header .fgc-brand span){
+     font-size:27px!important;line-height:1.1!important;margin-top:2px!important
+   }
+   html:root :is(#shell>.header>.primary-nav,.fgc-header>.fgc-nav){
+     display:flex!important;flex-direction:column!important;align-items:stretch!important;
+     flex:0 0 auto!important;margin:16px 0 0!important;padding:0!important;gap:5px!important;
+     min-width:0!important;width:100%!important;max-width:100%!important
+   }
+   /* Primary navigation and utilities share the same icon column, padding and type. */
+   html:root :is(#shell>.header>.primary-nav,.fgc-header>.fgc-nav)>:is(button,a),
+   html:root :is(#shell>.header,.fgc-header)>.fgc-header-tools>:is(#g49-open,#d55-open),
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools .fgc-appearance-trigger,
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools .account-menu>summary{
+     display:flex!important;flex-direction:row!important;justify-content:flex-start!important;
+     align-items:center!important;gap:12px!important;min-width:0!important;max-width:100%!important;
+     width:100%!important;min-height:46px!important;height:auto!important;box-sizing:border-box!important;
+     padding:10px 12px!important;margin:0!important;text-align:left!important;
+     border-radius:10px!important;font:600 14px/1.3 system-ui,-apple-system,sans-serif!important;
+     white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important
+   }
+   html:root :is(#shell>.header>.primary-nav,.fgc-header>.fgc-nav)>:is(button,a)>span,
+   html:root :is(#g49-open,#d55-open,.fgc-appearance-trigger)>.d55-label,
+   html:root #g49-open>span,html:root .fgc-appearance-trigger>.fgc-appearance-label{
+     min-width:0;white-space:normal!important;overflow-wrap:normal!important
+   }
+   html:root :is(#shell>.header>.primary-nav,.fgc-header>.fgc-nav) .navicon,
+   html:root #g49-open>svg,html:root #d55-open>.d55-icon,
+   html:root :is(#shell>.header,.fgc-header) .fgc-appearance-trigger>.theme-symbol,
+   html:root :is(#shell>.header,.fgc-header) .account-menu>summary>svg{
+     width:21px!important;height:21px!important;flex:0 0 21px!important;margin:0!important
+   }
+   html:root :is(#shell>.header,.fgc-header)>.fgc-header-tools{
+     display:flex!important;flex-direction:column!important;align-items:stretch!important;
+     justify-content:flex-start!important;flex:1 0 auto!important;align-self:stretch!important;
+     min-width:0!important;width:100%!important;max-width:100%!important;gap:5px!important;
+     margin:20px 0 0!important;padding:15px 0 0!important;border-top:1px solid #afc7d822
+   }
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools>:is(#g49-open,#d55-open),
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools .fgc-appearance-trigger,
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools .account-menu>summary{
+     flex:none!important;border:1px solid transparent!important;background:transparent!important;
+     color:var(--rd-nav-text,#afc7d8)!important;box-shadow:none!important;cursor:pointer
+   }
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools>:is(#g49-open,#d55-open):is(:hover,:focus-visible),
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools .fgc-appearance-trigger:is(:hover,[aria-expanded=true]),
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools .account-menu>summary:hover{
+     border-color:#24e1d245!important;background:#24e1d213!important;
+     color:var(--rd-nav-active,#24e1d2)!important
+   }
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools>.fgc-appearance{
+     flex:0 0 auto!important;min-width:0!important;width:100%!important;
+     margin:8px 0 0!important;padding:9px 0 0!important;border-top:1px solid #afc7d822
+   }
+   html:root :is(#shell>.header,.fgc-header) .fgc-appearance-trigger::after{
+     content:'';width:6px;height:6px;border-right:1.5px solid currentColor;
+     border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-left:auto;flex:none
+   }
+   html:root :is(#shell>.header,.fgc-header) .fgc-appearance-trigger[aria-expanded=true]::after{
+     transform:rotate(225deg)
+   }
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools> :is(.account-menu,.fgc-exit){
+     flex:0 0 auto!important;margin: auto 0 0!important;align-self:stretch!important;
+     min-width:0!important;max-width:100%!important;width:100%!important
+   }
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools>.account-menu{
+     border-top:1px solid #afc7d822;padding:10px 0 0!important
+   }
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools .account-menu>summary::after{
+     font:600 14px/1.3 system-ui,-apple-system,sans-serif;white-space:normal
+   }
+   html:root .fgc-header .fgc-header-tools>.fgc-exit:not([hidden]):not(.hidden){
+     min-height:46px!important;padding:10px 12px!important;text-align:left!important;
+     font:600 14px/1.3 system-ui,-apple-system,sans-serif!important;border-radius:10px!important
+   }
+   /* Expanded options remain reachable within the scrolling sidebar, on short screens too. */
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools :is(.fgc-appearance-options,.account-pop){
+     position:static!important;inset:auto!important;width:100%!important;min-width:0!important;
+     max-width:100%!important;box-sizing:border-box!important;margin:5px 0 0!important;box-shadow:none!important
+   }
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools .fgc-appearance-options[hidden]{display:none!important}
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools .account-menu:not([open])>.account-pop{display:none!important}
+ }
+ @media(min-width:1100px) and (min-height:800px){
+   html:root :is(#shell>.header,body.cc-secondary>.fgc-header,.fgc-header){padding:26px 17px 20px!important}
+   html:root :is(#shell>.header>.primary-nav,.fgc-header>.fgc-nav){gap:7px!important;margin-top:22px!important}
+   html:root :is(#shell>.header,.fgc-header)>.fgc-header-tools{gap:7px!important;margin-top:26px!important;padding-top:18px!important}
+   html:root :is(#shell>.header>.primary-nav,.fgc-header>.fgc-nav)>:is(button,a),
+   html:root :is(#shell>.header,.fgc-header)>.fgc-header-tools>:is(#g49-open,#d55-open),
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools .fgc-appearance-trigger,
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools .account-menu>summary{min-height:49px!important}
+ }
+ @media(min-width:1100px) and (max-height:690px){
+   html:root :is(#shell>.header,body.cc-secondary>.fgc-header,.fgc-header){padding:15px 13px 12px!important}
+   html:root :is(#shell>.header,body.cc-secondary>.fgc-header) > :is(.brand,.fgc-brand){padding-bottom:13px!important}
+   html:root :is(#shell>.header>.primary-nav,.fgc-header>.fgc-nav){margin-top:12px!important;gap:3px!important}
+   html:root :is(#shell>.header,.fgc-header)>.fgc-header-tools{margin-top:12px!important;padding-top:10px!important;gap:3px!important}
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools>.fgc-appearance{margin-top:4px!important;padding-top:5px!important}
+ }
+ `;
+ document.head.append(style);
+})();
+
+/* 58A — Eines secundàries més discretes; únicament al menú lateral. */
+(()=>{
+ const style=document.createElement('style');
+ style.textContent=`
+ @media(min-width:1100px){
+   html:root :is(#shell>.header,.fgc-header)>.fgc-header-tools>:is(#g49-open,#d55-open),
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools .fgc-appearance-trigger{
+     min-height:36px!important;height:auto!important;gap:14px!important;
+     padding:7px 14px!important;font:550 12px/1.3 system-ui,-apple-system,sans-serif!important;
+     border-radius:8px!important
+   }
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools #g49-open>span,
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools #d55-open>.d55-label,
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools .fgc-appearance-trigger>.fgc-appearance-label{
+     font:inherit!important
+   }
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools #g49-open>svg,
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools #d55-open>.d55-icon,
+   html:root :is(#shell>.header,.fgc-header) .fgc-header-tools .fgc-appearance-trigger>.theme-symbol{
+     width:17px!important;height:17px!important;flex:0 0 17px!important
+   }
+   html:root :is(#shell>.header,.fgc-header) .fgc-appearance-trigger::after{
+     width:5px;height:5px
+   }
+ }
+ `;
+ document.head.append(style);
+})();
+
+/* 59A — El mapa és l'entrada. Resum operatiu integrat com a acció contextual. */
+(()=>{
+ 'use strict';
+ const style=document.createElement('style');
+ style.textContent=`
+ html:root :is(#shell>.header>.primary-nav,.fgc-header>.fgc-nav)>.m54-original-home,
+ html:root #shell>.header>.primary-nav>button[data-view=dashboard]{display:none!important}
+ @media(max-width:1099px){
+   html:root :is(#shell>.header>.primary-nav,.fgc-header>.fgc-nav).m54-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ }
+ html:root #shell[data-view=dashboard]>.header>.primary-nav>button[data-view=map]{
+   background:linear-gradient(100deg,#24e1d225,#24e1d208);color:var(--rd-nav-active,#24e1d2)!important;
+   border-color:#24e1d23d!important;box-shadow:inset 3px 0 var(--rd-nav-active,#24e1d2)
+ }
+ html:root #shell>.cc-heading>#m59-summary{
+   display:inline-flex!important;flex:0 0 auto!important;align-items:center;justify-content:center;gap:7px;
+   width:auto!important;max-width:100%!important;min-width:0!important;min-height:36px!important;
+   margin:0!important;padding:8px 12px!important;border:1px solid var(--rd-line,#28445c);
+   border-radius:9px;background:var(--rd-panel,#102438);color:var(--rd-select,#24e1d2);
+   font:650 13px/1.2 system-ui,-apple-system,sans-serif!important;white-space:nowrap;
+   cursor:pointer;box-shadow:none
+ }
+ html:root #shell>.cc-heading>#m59-summary[hidden]{display:none!important}
+ html:root #shell>.cc-heading>#m59-summary:is(:hover,:focus-visible){
+   border-color:var(--rd-select,#24e1d2);background:var(--rd-select-bg,#103d49)
+ }
+ html:root #shell>.cc-heading>#m59-summary>svg{
+   width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round
+ }
+ html:root #shell>.cc-heading>.cc-date{margin-left:auto}
+ @media(max-width:760px){
+   html:root #shell>.cc-heading{gap:7px!important}
+   html:root #shell>.cc-heading>#m59-summary{min-height:40px!important;padding:7px 9px!important;font-size:12px!important;margin-left:auto!important}
+   html:root #shell>.cc-heading>.cc-view-title{min-width:0;overflow-wrap:normal;line-height:1.15}
+   html:root #shell[data-view=dashboard]>.header>.primary-nav>button[data-view=map]{box-shadow:inset 0 -2px var(--rd-nav-active,#24e1d2)}
+ }
+ `;
+ document.head.append(style);
+ const shell=document.getElementById('shell'),heading=shell?.querySelector(':scope > .cc-heading'),nav=shell?.querySelector('.primary-nav');
+ const dashboard=nav?.querySelector('button[data-view=dashboard]'),map=nav?.querySelector('button[data-view=map]');
+ if(!heading||!dashboard||!map||!document.getElementById('a45-dashboard'))return;
+ const button=document.createElement('button');button.type='button';button.id='m59-summary';
+ const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');
+ const label=document.createElement('span');button.append(icon,label);heading.append(button);
+ button.onclick=()=>{(shell.dataset.view==='dashboard'?map:dashboard).click()};
+ function sync(){
+   const inSummary=shell.dataset.view==='dashboard';
+   button.hidden=!inSummary&&shell.dataset.view!=='map';
+   label.textContent=inSummary?'Mapa':'Resum';
+   button.title=inSummary?'Tornar al mapa i esquema':'Obrir el resum operatiu';
+   button.setAttribute('aria-label',button.title);
+   icon.innerHTML=inSummary?'<path d="m14 5-7 7 7 7M7 12h14"/>':'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>';
+ }
+ new MutationObserver(sync).observe(shell,{attributes:true,attributeFilter:['data-view']});sync();
+})();
+
+/* 60A — Consulta ràpida d'itineraris i comptadors discrets de circulacions. */
+(()=>{
+ 'use strict';
+ const $=id=>document.getElementById(id),page=$('itineraryPage'),shell=$('shell');
+ if(!page||!shell)return;
+ const panel=page.querySelector('.itinerary-filters'),quick=page.querySelector('.quick-times'),actions=panel?.querySelector('.it-actions'),layout=page.querySelector('.it-layout');
+ const code=$('itCode'),station=$('itStation'),service=$('itServiceChoice'),line=$('itLine'),from=$('itFrom'),to=$('itTo'),detail=$('itDetail'),results=$('itResults');
+ if(!panel||!quick||!actions||!layout||![code,station,service,line,from,to,detail,results].every(Boolean))return;
+ const E=(tag,cls,txt)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el};
+ const B=(text,action,cls='i60-btn')=>{const b=E('button',cls,text);b.type='button';b.addEventListener('click',action);return b};
+ const css=E('style');css.textContent=`
+ /* The original review-only flags stay effective. */
+ html:root #shell[data-view=list] #liveStats{display:flex!important;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:6px 14px!important;padding:3px 0!important;margin:4px 0 6px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+ html:root #shell[data-view=list] #liveStats>.stat{display:inline-flex!important;align-items:baseline;gap:4px;min-height:0!important;min-width:0;flex:0 0 auto!important;width:auto!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+ html:root #shell[data-view=list] #liveStats>.stat::before,html:root #shell[data-view=list] #liveStats>.stat::after{display:none!important}
+ html:root #shell[data-view=list] #liveStats>.stat :is(b,span){display:inline!important;color:var(--rd-muted,#a8bed1)!important;font:500 11px/1.4 system-ui!important;letter-spacing:0!important;white-space:nowrap;margin:0!important}
+ html:root #shell[data-view=list] #liveStats>.stat b{font-weight:650!important;font-variant-numeric:tabular-nums}
+ html:root body:not(.fgc-review-admin) #shell[data-view=list] #liveStats>[data-review-only]{display:none!important}
+ #shell #itineraryPage.i60-ready{padding-top:14px}
+ #shell #itineraryPage.i60-ready .itinerary-intro{margin:0 0 10px!important;padding:0!important;border:0!important}
+ #shell #itineraryPage.i60-ready .itinerary-intro h2{font-size:26px;margin:0}
+ #shell #itineraryPage.i60-ready .itinerary-intro p{margin:3px 0;font-size:12px}
+ html:root #shell #itineraryPage.i60-ready .itinerary-filters{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important;padding:12px!important;border-radius:12px}
+ #shell .i60-main{display:grid;grid-template-columns:minmax(130px,1fr) minmax(170px,1.35fr) minmax(170px,1.15fr);gap:8px;align-items:end}
+ html:root #shell #itineraryPage.i60-ready .itinerary-filters label{display:block;grid-column:auto!important;min-width:0;font-size:11px;line-height:1.3}
+ html:root #shell #itineraryPage.i60-ready .itinerary-filters label[hidden]{display:none!important}
+ html:root #shell #itineraryPage.i60-ready .itinerary-filters :is(input,select,.i60-picker){box-sizing:border-box;width:100%!important;min-width:0!important;max-width:100%!important;min-height:42px!important;height:auto!important;margin:4px 0 0!important;padding:8px 10px!important;font:500 14px/1.3 system-ui!important;border:1px solid var(--rd-line,#28445c);border-radius:8px;background:var(--rd-inset,#102438);color:var(--rd-ink,#e7f2fb)}
+ html:root #shell #itineraryPage.i60-ready .itinerary-filters #itStation.i60-native{display:none!important}
+ #shell .i60-picker{display:flex;justify-content:space-between;align-items:center;gap:5px;text-align:left;white-space:normal;cursor:pointer}
+ #shell .i60-picker span:first-child{min-width:0;overflow-wrap:break-word}
+ #shell .i60-picker span:last-child{flex:none;color:var(--rd-muted)}
+ #shell .i60-special{display:flex;gap:8px;flex-wrap:wrap}
+ #shell .i60-special label{flex:1 1 150px}
+ #shell .i60-special:not(:has(label:not([hidden]))){display:none}
+ html:root #shell #itineraryPage.i60-ready .quick-times{min-width:0;display:flex!important;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin:0!important;padding:8px 0!important;background:transparent!important;border:0!important;border-top:1px solid var(--rd-line)!important;border-bottom:1px solid var(--rd-line)!important;border-radius:0!important;box-shadow:none!important}
+ html:root #shell #itineraryPage.i60-ready .quick-times b{display:none!important}
+ html:root #shell #itineraryPage.i60-ready .quick-times small{color:var(--rd-muted)!important;font:500 11px/1.35 system-ui!important;display:block;white-space:normal}
+ #shell #itineraryPage.i60-ready .quick-times>div:first-child{flex:1 1 180px;min-width:0}
+ html:root #shell #itineraryPage.i60-ready .quick-buttons{display:flex!important;flex-wrap:wrap;gap:5px!important;margin:0!important}
+ html:root #shell #itineraryPage.i60-ready :is(.quick-buttons button,.i60-btn,#itClear,#itReload){width:auto!important;min-width:0!important;max-width:100%!important;min-height:36px!important;padding:6px 10px!important;margin:0!important;border:1px solid var(--rd-line,#28445c);border-radius:8px;background:var(--rd-panel,#102438);color:var(--rd-ink,#e7f2fb);font:600 12px/1.2 system-ui!important;white-space:normal;cursor:pointer;box-shadow:none}
+ html:root #shell #itineraryPage.i60-ready .i60-btn[aria-expanded=true],html:root #shell #itineraryPage.i60-ready .quick-buttons button[aria-pressed=true]{background:var(--rd-select-bg,#103d49);color:var(--rd-select,#24e1d2);border-color:var(--rd-select)}
+ #shell .i60-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+ #shell .i60-active{flex:1 1 100px;color:var(--rd-muted);font:500 11px/1.3 system-ui;min-width:0}
+ html:root #shell #itineraryPage.i60-ready .it-actions{display:flex!important;gap:5px!important;align-items:center;flex-wrap:wrap;margin:0!important}
+ #shell .i60-advanced{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:5px}
+ #shell .i60-advanced[hidden]{display:none!important}
+ #shell #itineraryPage.i60-ready .it-source{font-size:11px;margin:8px 0}
+ #shell #itineraryPage.i60-ready .it-layout{gap:12px}
+ #shell #itineraryPage.i60-ready .it-row{grid-template-columns: minmax(65px,.42fr) minmax(0,1.3fr) auto;gap:8px;padding:10px 12px}
+ #shell #itineraryPage.i60-ready .it-row b{font-size:16px}
+ #shell #itineraryPage.i60-ready .it-row time{font-size:15px;white-space:nowrap;color:var(--rd-select)}
+ #shell #itineraryPage.i60-ready .it-detail{min-width:0}
+ #shell .i60-modal{color:var(--rd-ink,#e7f2fb);background:var(--rd-canvas,#071525);border:1px solid var(--rd-line,#28445c);border-radius:14px;box-sizing:border-box;width:min(520px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:86vh;max-height:86dvh;padding:0;margin:auto;overflow:hidden}
+ #shell .i60-modal[open]{display:flex;flex-direction:column;position:fixed;inset:0;overscroll-behavior:contain}
+ #shell .i60-modal::backdrop{background:#071525aa;backdrop-filter:blur(3px)}
+ #shell .i60-modal-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--rd-line);background:var(--rd-panel);flex:none}
+ #shell .i60-modal-head h3{font:750 17px/1.2 system-ui;margin:0}
+ #shell .i60-modal-head .i60-btn{min-height:40px!important}
+ #shell .i60-modal-search{padding:10px 14px;flex:none}
+ html:root #shell #itineraryPage.i60-ready .i60-modal-search input{width:100%!important;max-width:100%!important;min-width:0!important;padding:10px 12px!important;min-height:44px!important;margin:0!important;font:16px system-ui;border-radius:8px;border:1px solid var(--rd-line);background:var(--rd-panel);color:var(--rd-ink)}
+ #shell .i60-options{overflow:auto;min-height:0;overscroll-behavior:contain;padding:0 12px 12px;display:grid;align-content:start;gap:4px}
+ html:root #shell #itineraryPage.i60-ready .i60-options button{display:flex!important;justify-content:space-between;align-items:center;gap:8px;text-align:left;width:100%!important;min-width:0!important;min-height:43px!important;padding:8px 10px!important;border:1px solid var(--rd-line);border-radius:8px;background:var(--rd-panel);color:var(--rd-ink);font:550 14px/1.3 system-ui;white-space:normal}
+ html:root #shell #itineraryPage.i60-ready .i60-options button[aria-current=true]{border-color:var(--rd-select);color:var(--rd-select);background:var(--rd-select-bg)}
+ #shell .i60-options small{color:var(--rd-muted);font-size:11px;flex:none}
+ #shell .i60-options p{color:var(--rd-muted);padding:8px}
+ #shell #i60-detail-dialog{width:min(620px,calc(100vw - 20px));max-width:calc(100vw - 20px)}
+ #shell #i60-detail-dialog>#itDetail{position:static!important;display:block!important;overflow:auto!important;min-height:0;border:0;border-radius:0;flex:1 1 auto;box-shadow:none;padding:14px}
+ @media(max-width:900px){
+   #shell .i60-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+   #shell .i60-main>label:has(#itServiceChoice){grid-column:1/-1!important}
+   #shell #itineraryPage.i60-ready .it-layout{grid-template-columns:minmax(0,1fr)}
+   #shell #itineraryPage.i60-detail-ready .it-layout>#itDetail{display:none!important}
+ }
+ @media(max-width:760px){
+   #shell #itineraryPage.i60-ready .itinerary-intro p{display:none}
+   #shell #itineraryPage.i60-ready .itinerary-intro h2{font-size:23px}
+   html:root #shell #itineraryPage.i60-ready .itinerary-filters{padding:9px!important;gap:7px!important}
+   html:root #shell #itineraryPage.i60-ready .itinerary-filters :is(input,select,.i60-picker){font-size:16px!important}
+   #shell .i60-main label:has(#itServiceChoice) select{font-size:14px!important}
+   #shell #itineraryPage.i60-ready .it-row{padding:9px 8px;gap:6px}
+   #shell #itineraryPage.i60-ready .it-row b{font-size:15px}
+   html:root #shell[data-view=list] #liveStats{gap:4px 9px!important}
+   html:root #shell[data-view=list] #liveStats>.stat :is(b,span){font-size:10px!important}
+ }
+ `;document.head.append(css);
+ const main=E('div','i60-main'),special=E('div','i60-special'),advanced=E('div','i60-advanced'),toolbar=E('div','i60-toolbar'),active=E('span','i60-active');
+ const labels=x=>x.closest('label');
+ main.append(labels(code),labels(station),labels(service));
+ for(const id of ['itSpecialDateLabel','itSpecialRevisionLabel']){const node=$(id);if(node)special.append(node)}
+ advanced.append(labels(line),labels(from),labels(to));advanced.hidden=true;advanced.id='i60-advanced';
+ const toggle=B('Més filtres',()=>{advanced.hidden=!advanced.hidden;toggle.setAttribute('aria-expanded',String(!advanced.hidden));toggle.textContent=advanced.hidden?'Més filtres':'Menys filtres'});
+ toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls',advanced.id);
+ $('itClear').textContent='Netejar';$('itReload').textContent='Recarregar';
+ code.placeholder='Ex. P439';code.setAttribute('aria-label','Cerca per codi de circulació');code.setAttribute('autocapitalize','characters');
+ toolbar.append(toggle,active,actions);panel.append(main,special,quick,toolbar,advanced);page.classList.add('i60-ready');
+ // The original native station select remains the single source of truth for the timetable engine.
+ const stationDialog=E('dialog','i60-modal');stationDialog.id='i60-station-dialog';stationDialog.setAttribute('aria-label','Cercar estació');
+ const head=E('div','i60-modal-head');head.append(E('h3','','Tria una estació'),B('Tancar ✕',()=>stationDialog.close()));
+ const searchbox=E('div','i60-modal-search'),query=E('input');query.type='search';query.placeholder='Nom o codi de l’estació';query.setAttribute('aria-label','Cerca una estació');query.autocomplete='off';searchbox.append(query);
+ const opts=E('div','i60-options');stationDialog.append(head,searchbox,opts);page.append(stationDialog);
+ const picker=B('',()=>{query.value='';paintStations();stationDialog.showModal();query.focus()},'i60-picker');picker.setAttribute('aria-label','Selecciona una estació');picker.setAttribute('aria-haspopup','dialog');
+ const pickerLabel=E('span'),chevron=E('span','','⌄');chevron.setAttribute('aria-hidden','true');picker.append(pickerLabel,chevron);labels(station).append(picker);
+ if(typeof stationDialog.showModal==='function'){station.classList.add('i60-native');station.tabIndex=-1;station.setAttribute('aria-hidden','true')}
+ else picker.hidden=true;
+ const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+ function sync(){
+   pickerLabel.textContent=station.selectedOptions[0]?.textContent||'Totes les estacions';
+   picker.setAttribute('aria-label','Estació: '+pickerLabel.textContent);
+   const selected=line.value?line.selectedOptions[0]?.textContent:'',times=from.value||to.value?(from.value||'Inici')+' – '+(to.value||'Final'):'';
+   active.textContent=[selected,times].filter(Boolean).join(' · ')||'Sense filtres addicionals';
+   const whole=$('itWholeDay');if(whole)whole.setAttribute('aria-pressed',String(!from.value&&!to.value));
+   if(stationDialog.open)paintStations();
+ }
+ function choose(v){station.value=v;station.dispatchEvent(new Event('input',{bubbles:true}));station.dispatchEvent(new Event('change',{bubbles:true}));sync();stationDialog.close();picker.focus()}
+ function paintStations(){const term=norm(query.value);opts.replaceChildren();for(const o of station.options){if(term&&!norm(o.textContent+' '+o.value).includes(term))continue;const b=B('',()=>choose(o.value));b.append(E('span','',o.textContent));if(o.value)b.append(E('small','',o.value));b.setAttribute('aria-current',String(station.value===o.value));opts.append(b)}if(!opts.children.length)opts.append(E('p','','No s’han trobat estacions.'))}
+ query.addEventListener('input',paintStations);query.addEventListener('keydown',e=>{if(e.key==='Enter'&&opts.querySelectorAll('button').length===1){e.preventDefault();opts.querySelector('button').click()}});
+ stationDialog.addEventListener('close',()=>picker.focus());
+ panel.addEventListener('input',sync);panel.addEventListener('change',sync);panel.addEventListener('click',()=>queueMicrotask(sync));
+ new MutationObserver(sync).observe(station,{childList:true});new MutationObserver(sync).observe(results,{childList:true});
+ code.addEventListener('keydown',e=>{if(e.key==='Enter'){const rows=results.querySelectorAll('.it-row');const exact=[...rows].filter(r=>norm(r.querySelector('b')?.textContent)===norm(code.value));const match=exact.length===1?exact[0]:rows.length===1?rows[0]:null;if(match){e.preventDefault();match.click()}}});
+ // Open the actual itinerary detail (not a copied record) in a mobile modal.
+ const dd=E('dialog','i60-modal');dd.id='i60-detail-dialog';dd.setAttribute('aria-label','Fitxa de l’itinerari');
+ const dh=E('div','i60-modal-head');dh.append(E('h3','','Itinerari'),B('Tancar ✕',()=>dd.close()));dd.append(dh);page.append(dd);
+ if(typeof dd.showModal==='function')page.classList.add('i60-detail-ready');
+ let invoker=null;
+ dd.addEventListener('i60-open',()=>{if(typeof dd.showModal!=='function'){detail.scrollIntoView({block:'start'});return}invoker=document.activeElement;dd.append(detail);if(!dd.open)dd.showModal();detail.scrollTop=0});
+ dd.addEventListener('close',()=>{layout.append(detail);if(invoker?.isConnected)invoker.focus({preventScroll:true});invoker=null});
+ const mq=matchMedia('(max-width:900px)');mq.addEventListener('change',()=>{if(!mq.matches&&dd.open)dd.close()});
+ new MutationObserver(()=>{if(shell.dataset.view!=='itinerary'){if(dd.open)dd.close();if(stationDialog.open)stationDialog.close()}sync()}).observe(shell,{attributes:true,attributeFilter:['data-view']});
+ sync();
 })();
